@@ -224,3 +224,36 @@ export const LIKED_BY: LikedByPerson[] = [
     role: "Indie hacker · iOS & web builder",
   },
 ];
+
+export const CONTRIBUTORS: LikedByPerson[] = [
+  {
+    name: "Ethan Shoe",
+    handle: "EthanShoeDev",
+    avatar: "https://avatars.githubusercontent.com/EthanShoeDev?s=80",
+    role: "QA & testing",
+  },
+  {
+    name: "Alisha",
+    handle: "Alisha-21-cloud",
+    avatar: "https://avatars.githubusercontent.com/Alisha-21-cloud?s=80",
+    role: "Vinext framework, Docker Compose, Polar + Convex",
+  },
+  {
+    name: "Divith S",
+    handle: "Divith123",
+    avatar: "https://avatars.githubusercontent.com/Divith123?s=80",
+    role: "Version channels, builder parity",
+  },
+  {
+    name: "Kavin B",
+    handle: "Kavin-Bakyaraj",
+    avatar: "https://avatars.githubusercontent.com/Kavin-Bakyaraj?s=80",
+    role: "Elasticsearch search engine support",
+  },
+  {
+    name: "T",
+    handle: "taltas",
+    avatar: "https://avatars.githubusercontent.com/taltas?s=80",
+    role: "Zoo Code docs, Resend React types",
+  },
+];

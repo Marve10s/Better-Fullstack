@@ -368,7 +368,7 @@ function HomeNavbar() {
   const scrolled = useScrolledPast(HOME_SCROLL_THRESHOLD);
 
   return (
-    <header className="pointer-events-none sticky top-0 z-50 w-full px-2 sm:px-3">
+    <header className="home-nav pointer-events-none sticky top-0 z-50 w-full px-2 sm:px-3">
       <nav
         data-scrolled={scrolled}
         className={cn(
