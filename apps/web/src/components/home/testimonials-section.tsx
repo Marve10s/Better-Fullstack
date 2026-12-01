@@ -1,19 +1,16 @@
-import { motion } from "motion/react";
 import { TbArrowUpRight as ArrowUpRight } from "react-icons/tb";
 
 import type { Testimonial } from "@/components/home/testimonials-data";
 
 import { ROW_1, ROW_2, ROW_3 } from "@/components/home/testimonials-data";
+import { cn } from "@/lib/platform/utils";
 import { m } from "@/paraglide/messages.js";
 
-const SHORT_REACTION_MAX_LENGTH = 28;
-const COLUMN_COUNT = 5;
+const SCROLL_PX_PER_SECOND = 22;
 const SOURCE_URL = "https://app.daily.dev/posts/a42eCYoJk";
 const REPO_URL = "https://github.com/Marve10s/Better-Fullstack";
 
-const TESTIMONIALS = [...ROW_1, ...ROW_2, ...ROW_3].filter(
-  (t) => t.gif || t.comment.length > SHORT_REACTION_MAX_LENGTH,
-);
+const TESTIMONIALS = [...ROW_1, ...ROW_2, ...ROW_3];
 const CARD_BASE_HEIGHT = 140;
 const CHARS_PER_LINE_HEIGHT = 0.7;
 const MEDIA_HEIGHT = 430;
@@ -21,30 +18,41 @@ const MEDIA_HEIGHT = 430;
 const estimatedHeight = (t: Testimonial) =>
   CARD_BASE_HEIGHT + t.comment.length * CHARS_PER_LINE_HEIGHT + (t.gif ? MEDIA_HEIGHT : 0);
 
-const COLUMNS = TESTIMONIALS.reduce(
-  (columns, testimonial) => {
-    const shortest = columns.reduce((best, column) =>
-      column.height < best.height ? column : best,
-    );
-    shortest.items.push(testimonial);
-    shortest.height += estimatedHeight(testimonial);
-    return columns;
-  },
-  Array.from({ length: COLUMN_COUNT }, () => ({ items: [] as Testimonial[], height: 0 })),
-).map((column) => column.items);
+const buildColumns = (count: number) =>
+  TESTIMONIALS.reduce(
+    (columns, testimonial) => {
+      const shortest = columns.reduce((best, column) =>
+        column.height < best.height ? column : best,
+      );
+      shortest.items.push(testimonial);
+      shortest.height += estimatedHeight(testimonial);
+      return columns;
+    },
+    Array.from({ length: count }, () => ({ items: [] as Testimonial[], height: 0 })),
+  ).map((column, index) => ({
+    items: column.items,
+    reverse: index % 2 === 1,
+    style: { animationDuration: `${Math.round(column.height / SCROLL_PX_PER_SECOND)}s` },
+  }));
+
+const LAYOUTS = [
+  { count: 1, visibility: "flex px-4 md:hidden", width: "w-full max-w-md" },
+  { count: 2, visibility: "hidden md:flex lg:hidden", width: "w-[clamp(300px,42vw,400px)]" },
+  { count: 3, visibility: "hidden lg:flex xl:hidden", width: "w-[clamp(300px,30vw,380px)]" },
+  { count: 5, visibility: "hidden xl:flex", width: "w-[clamp(300px,25vw,480px)]" },
+].map(({ count, visibility, width }) => ({
+  count,
+  visibility,
+  width,
+  columns: buildColumns(count),
+}));
 
 const BUTTON =
   "inline-flex h-12 items-center gap-1.5 rounded-full border-2 border-ink px-6 text-base font-semibold transition";
 
-function TestimonialCard({ testimonial, index }: { testimonial: Testimonial; index: number }) {
+function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <motion.figure
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.5, delay: Math.min(index * 0.06, 0.3) }}
-      className="rounded-[22px] bg-[#fdfaf2] p-6 shadow-[0_1px_2px_rgb(27_26_23/0.05),0_12px_32px_-24px_rgb(27_26_23/0.35)] dark:bg-white/[0.05] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]"
-    >
+    <figure className="mb-5 rounded-[22px] bg-[#fdfaf2] p-6 shadow-[0_1px_2px_rgb(27_26_23/0.05),0_12px_32px_-24px_rgb(27_26_23/0.35)] dark:bg-white/[0.05] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
       <figcaption className="flex items-center gap-3">
         <img
           src={testimonial.avatar}
@@ -72,7 +80,7 @@ function TestimonialCard({ testimonial, index }: { testimonial: Testimonial; ind
           className="mt-5 w-full rounded-2xl"
         />
       ) : null}
-    </motion.figure>
+    </figure>
   );
 }
 
@@ -105,22 +113,29 @@ export default function TestimonialsSection() {
       </div>
 
       <div className="home-testimonial-wall mt-14 max-h-[760px] overflow-hidden sm:mt-20">
-        <div className="flex justify-center gap-5">
-          {COLUMNS.map((column, columnIndex) => (
-            <div
-              key={column[0]?.name ?? columnIndex}
-              className="flex w-[min(84vw,clamp(300px,25vw,480px))] shrink-0 flex-col gap-5"
-            >
-              {column.map((testimonial, index) => (
-                <TestimonialCard
-                  key={`${testimonial.name}-${index}`}
-                  testimonial={testimonial}
-                  index={index}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+        {LAYOUTS.map((layout) => (
+          <div key={layout.count} className={cn("justify-center gap-5", layout.visibility)}>
+            {layout.columns.map((column) => (
+              <div key={column.items[0]?.name} className={cn("shrink-0", layout.width)}>
+                <div
+                  className={cn(
+                    "home-testimonial-column",
+                    column.reverse ? "animate-scroll-down" : "animate-scroll-up",
+                  )}
+                  style={column.style}
+                >
+                  {[0, 1].map((copy) => (
+                    <div key={copy} aria-hidden={copy === 1 || undefined}>
+                      {column.items.map((testimonial) => (
+                        <TestimonialCard key={testimonial.name} testimonial={testimonial} />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );

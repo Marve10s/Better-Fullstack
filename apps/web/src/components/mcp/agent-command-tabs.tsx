@@ -282,7 +282,15 @@ function AgentTabButton({
   );
 }
 
-function AgentTabIcon({ tab, active }: { tab: AgentTab; active: boolean }) {
+export function AgentTabIcon({
+  tab,
+  active,
+  monoColor,
+}: {
+  tab: AgentTab;
+  active: boolean;
+  monoColor?: string;
+}) {
   const { resolvedTheme } = useTheme();
 
   if (tab.openaiMark) {
@@ -297,9 +305,9 @@ function AgentTabIcon({ tab, active }: { tab: AgentTab; active: boolean }) {
     return null;
   }
 
-  const monoColor = !active && resolvedTheme === "dark" ? "e5e5e5" : "171717";
+  const themeColor = !active && resolvedTheme === "dark" ? "e5e5e5" : "171717";
   const src = tab.mono
-    ? `https://cdn.simpleicons.org/${tab.iconSlug}/${monoColor}`
+    ? `https://cdn.simpleicons.org/${tab.iconSlug}/${monoColor ?? themeColor}`
     : `https://cdn.simpleicons.org/${tab.iconSlug}`;
 
   return <img src={src} alt="" width={16} height={16} className="size-3.5 sm:size-4" />;

@@ -287,7 +287,34 @@
 }
 
 .home-testimonial-wall {
-  mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 80%, transparent);
+}
+
+@keyframes scroll-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-scroll-up {
+  animation: scroll-up linear infinite;
+}
+
+.animate-scroll-down {
+  animation: scroll-up linear infinite reverse;
+}
+
+.home-testimonial-wall:hover .home-testimonial-column {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-testimonial-column {
+    animation: none;
+  }
 }
 
 .home-band-grain {
@@ -295,28 +322,6 @@
   background-size: 256px;
   opacity: 0.22;
   mix-blend-mode: overlay;
-}
-
-.home-closing {
-  background:
-    radial-gradient(60% 75% at 50% 112%, #c6e853 0%, rgb(198 232 83 / 0.55) 35%, transparent 70%),
-    linear-gradient(180deg, var(--surface-raised) 0%, #e6e6b8 100%);
-}
-
-.dark .home-closing {
-  background:
-    radial-gradient(60% 75% at 50% 112%, #c6e853 0%, rgb(108 140 37 / 0.55) 35%, transparent 70%),
-    linear-gradient(180deg, var(--surface-raised) 0%, #18200d 100%);
-}
-
-.home-closing-dots {
-  background-image: radial-gradient(rgb(27 26 23 / 0.22) 1px, transparent 1.4px);
-  background-size: 14px 14px;
-  mask-image: radial-gradient(70% 70% at 50% 100%, #000 0%, transparent 75%);
-}
-
-.dark .home-closing-dots {
-  background-image: radial-gradient(rgb(255 255 255 / 0.2) 1px, transparent 1.4px);
 }
 
 .home-footer-waves {

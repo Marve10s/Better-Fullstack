@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import AgentSection from "@/components/home/agent-section";
 import BentoSection from "@/components/home/bento-section";
-import ClosingCta from "@/components/home/closing-cta";
 import Footer from "@/components/home/footer";
 import { HERO_START_SCRIPT } from "@/components/home/hero-field";
 import HeroSection from "@/components/home/hero-section";
@@ -63,7 +62,6 @@ function HomePage() {
       <AgentSection />
       <TestimonialsSection />
       <SponsorBand />
-      <ClosingCta />
       <Footer />
     </main>
   );
