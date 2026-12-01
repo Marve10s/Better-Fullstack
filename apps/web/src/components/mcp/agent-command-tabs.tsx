@@ -158,10 +158,12 @@ export function AgentCommandTabs({
   const [agentId, setAgentId] = useState(mainTabs[0]?.id ?? AGENT_TABS[0].id);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimer = useRef(0);
+  const copyToken = useRef(0);
   const agent = AGENT_TABS.find((tab) => tab.id === agentId) ?? AGENT_TABS[0];
   const copied = copiedId === agent.id;
 
   const select = useCallback((id: string) => {
+    copyToken.current += 1;
     window.clearTimeout(copyTimer.current);
     setCopiedId(null);
     setAgentId(id);
@@ -169,8 +171,11 @@ export function AgentCommandTabs({
 
   const copy = useCallback(() => {
     const { id, command } = agent;
+    copyToken.current += 1;
+    const token = copyToken.current;
     navigator.clipboard.writeText(command).then(
       () => {
+        if (token !== copyToken.current) return;
         window.clearTimeout(copyTimer.current);
         setCopiedId(id);
         copyTimer.current = window.setTimeout(() => setCopiedId(null), 1600);
@@ -192,7 +197,7 @@ export function AgentCommandTabs({
           ) : null}
         </div>
         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4">
-          <code className="min-w-0 break-all font-mono text-xs sm:text-sm">
+          <code className="min-w-0 font-mono text-xs [overflow-wrap:anywhere] sm:text-sm">
             {agent.shell ? <span className="text-ink dark:text-brand">$ </span> : null}
             {agent.command}
           </code>
@@ -211,8 +216,7 @@ export function AgentCommandTabs({
       </div>
       <p
         className={cn(
-          "mt-2 font-mono text-[10px] tracking-[0.18em] [overflow-wrap:anywhere]",
-          !agent.target && "uppercase",
+          "mt-2 font-mono text-[10px] tracking-[0.12em] [overflow-wrap:anywhere] first-letter:uppercase",
           hintClassName,
         )}
       >

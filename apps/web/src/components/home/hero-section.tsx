@@ -157,15 +157,20 @@ export default function HeroSection() {
   const command = [PACKAGE_MANAGER_COMMANDS[pm], flags].filter(Boolean).join(" ");
   const copied = copiedCommand === command;
   const copyTimer = useRef(0);
+  const copyToken = useRef(0);
 
   const clearCopied = () => {
+    copyToken.current += 1;
     window.clearTimeout(copyTimer.current);
     setCopiedCommand(null);
   };
 
   const copy = () => {
+    copyToken.current += 1;
+    const token = copyToken.current;
     navigator.clipboard.writeText(command).then(
       () => {
+        if (token !== copyToken.current) return;
         window.clearTimeout(copyTimer.current);
         setCopiedCommand(command);
         copyTimer.current = window.setTimeout(() => setCopiedCommand(null), 1600);
