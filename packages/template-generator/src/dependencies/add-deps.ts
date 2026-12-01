@@ -237,7 +237,7 @@ export const dependencyVersionMap = {
   "ai-cli": "^0.3.1",
 
   "@orpc/server": "^1.16.7",
-  "@orpc/client": "^1.16.4",
+  "@orpc/client": "^1.16.7",
   "@orpc/openapi": "^1.16.7",
   "@orpc/zod": "^1.16.7",
   "@orpc/tanstack-query": "^1.16.7",
