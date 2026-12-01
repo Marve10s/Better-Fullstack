@@ -151,16 +151,20 @@ function AvatarRow({
 export default function HeroSection() {
   const [shape, setShape] = useState<ShapeId>("fullstack");
   const [pm, setPm] = useState<PM>("bun");
-  const [copied, setCopied] = useState(false);
+  const [copiedCommand, setCopiedCommand] = useState<string | null>(null);
 
   const flags = SHAPES.find((entry) => entry.id === shape)?.flags ?? "";
   const command = [PACKAGE_MANAGER_COMMANDS[pm], flags].filter(Boolean).join(" ");
+  const copied = copiedCommand === command;
 
   const copy = () => {
     navigator.clipboard.writeText(command).then(
       () => {
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1600);
+        setCopiedCommand(command);
+        window.setTimeout(
+          () => setCopiedCommand((current) => (current === command ? null : current)),
+          1600,
+        );
         return;
       },
       () => {},

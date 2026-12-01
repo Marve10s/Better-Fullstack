@@ -18,11 +18,13 @@ const REPO_URL = "https://github.com/Marve10s/Better-Fullstack";
 const TESTIMONIALS = [...ROW_1, ...ROW_2, ...ROW_3];
 const CARD_BASE_HEIGHT = 140;
 const CHARS_PER_LINE_HEIGHT = 0.7;
-const MEDIA_HEIGHT = 240;
+const MIN_MEDIA_WIDTH = 252;
 const WALL_HEIGHT = 760;
 
-const estimatedHeight = (t: Testimonial) =>
-  CARD_BASE_HEIGHT + t.comment.length * CHARS_PER_LINE_HEIGHT + (t.gif ? MEDIA_HEIGHT : 0);
+const estimatedHeight = ({ comment, gif }: Testimonial) =>
+  CARD_BASE_HEIGHT +
+  comment.length * CHARS_PER_LINE_HEIGHT +
+  (gif ? (MIN_MEDIA_WIDTH * gif.height) / gif.width : 0);
 
 const buildColumns = (count: number) =>
   TESTIMONIALS.reduce(
@@ -56,7 +58,7 @@ const LAYOUTS = [
   },
   {
     count: 3,
-    visibility: "hidden lg:max-[1919px]:flex",
+    visibility: "hidden lg:max-[1920px]:flex",
     width: "w-[min(420px,calc((100vw-5.5rem)/3))]",
   },
   {
@@ -74,7 +76,7 @@ const LAYOUTS = [
 const BUTTON =
   "inline-flex h-12 items-center gap-1.5 rounded-full border-2 border-ink px-6 text-base font-semibold transition";
 
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
+function TestimonialCard({ testimonial, paused }: { testimonial: Testimonial; paused: boolean }) {
   return (
     <figure className="rounded-[22px] bg-[#fdfaf2] p-6 shadow-[0_1px_2px_rgb(27_26_23/0.05),0_12px_32px_-24px_rgb(27_26_23/0.35)] dark:bg-white/[0.05] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
       <figcaption className="flex items-center gap-3">
@@ -96,13 +98,18 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
         {testimonial.comment}
       </blockquote>
       {testimonial.gif ? (
-        <img
-          src={testimonial.gif}
-          alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          className="mt-5 w-full rounded-2xl"
-        />
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={testimonial.gif.still} />
+          <img
+            src={paused ? testimonial.gif.still : testimonial.gif.src}
+            alt=""
+            width={testimonial.gif.width}
+            height={testimonial.gif.height}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="mt-5 h-auto w-full rounded-2xl"
+          />
+        </picture>
       ) : null}
     </figure>
   );
@@ -139,7 +146,6 @@ export default function TestimonialsSection() {
           <button
             type="button"
             onClick={togglePaused}
-            aria-pressed={paused}
             aria-label={paused ? m.homeTestimonialsPlay() : m.homeTestimonialsPause()}
             className="inline-flex size-12 cursor-pointer items-center justify-center rounded-full border-2 border-ink text-ink transition hover:bg-ink/5 motion-reduce:hidden dark:hover:bg-white/8"
           >
@@ -174,7 +180,11 @@ export default function TestimonialsSection() {
                       className={cn("flex flex-col gap-5 pb-5", copy > 0 && "motion-reduce:hidden")}
                     >
                       {column.items.map((testimonial) => (
-                        <TestimonialCard key={testimonial.name} testimonial={testimonial} />
+                        <TestimonialCard
+                          key={testimonial.name}
+                          testimonial={testimonial}
+                          paused={paused}
+                        />
                       ))}
                     </div>
                   ))}

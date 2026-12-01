@@ -2,10 +2,12 @@ import { useInView } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 import { useProjectStats } from "@/components/home/hero-stats";
+import { getLocaleDateTag } from "@/lib/i18n/locales";
 import { cn } from "@/lib/platform/utils";
 import { HOME_COMBINATIONS_METRICS, HOME_FEATURE_OPTIONS } from "@/lib/project/home-display-data";
 import { OPTION_ENTRY_COUNT } from "@/lib/project/project-stats";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 const FLAP_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
@@ -28,7 +30,7 @@ type Row = { label: string; value: string };
 const superscript = (value: string | number) =>
   String(value).replace(/\d/g, (digit) => SUPERSCRIPT[Number(digit)] ?? digit);
 const scientific = ({ mantissa, exponent }: Scientific) => `${mantissa}×10${superscript(exponent)}`;
-const grouped = (value: number) => value.toLocaleString("en-US");
+const grouped = (value: number) => value.toLocaleString(getLocaleDateTag(getLocale()));
 
 const rows = (): Row[] => [
   {

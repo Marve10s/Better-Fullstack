@@ -12,13 +12,16 @@ const BAND_STEP = 118;
 const SAMPLE_STEP = 40;
 
 const LINK =
-  "group/link rounded-sm font-mono text-[11px] uppercase tracking-[0.2em] text-[#12130e]/80 outline-none transition-colors hover:text-[#12130e] focus-visible:text-[#12130e]";
-const SMALL = "font-mono text-[10px] uppercase tracking-[0.18em] text-[#12130e]/70";
+  "group/link rounded-sm font-mono text-[11px] uppercase tracking-[0.2em] text-[#12130e] outline-none transition-colors hover:text-[#12130e] focus-visible:text-[#12130e]";
+const SMALL = "font-mono text-[10px] uppercase tracking-[0.18em] text-[#12130e]";
 
 const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/Marve10s/Better-Fullstack" },
-  { label: "npm", href: "https://www.npmjs.com/package/create-better-fullstack?activeTab=readme" },
-  { label: "Sponsor", href: "https://github.com/sponsors/Marve10s" },
+  { label: () => "GitHub", href: "https://github.com/Marve10s/Better-Fullstack" },
+  {
+    label: () => "npm",
+    href: "https://www.npmjs.com/package/create-better-fullstack?activeTab=readme",
+  },
+  { label: m.footerSponsor, href: "https://github.com/sponsors/Marve10s" },
 ] as const;
 
 function waveY(band: number, x: number) {
@@ -182,7 +185,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className={`${SMALL} relative transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-right after:scale-x-0 after:bg-[#12130e] after:transition-transform after:duration-300 hover:text-[#12130e] hover:after:origin-left hover:after:scale-x-100 motion-reduce:after:transition-none`}
                 >
-                  {social.label}
+                  {social.label()}
                 </a>
               </li>
             ))}

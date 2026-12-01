@@ -300,7 +300,8 @@ export default function HeroField() {
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let still = motionQuery.matches;
 
     let layout = buildLayout(1, 1, false);
     let field = new Field(1, 1);
@@ -380,6 +381,13 @@ export default function HeroField() {
     });
     themeObserver.observe(document.documentElement, { attributeFilter: ["class"] });
 
+    const onMotionChange = () => {
+      still = motionQuery.matches;
+      cancelAnimationFrame(frame);
+      if (visible) frame = requestAnimationFrame(loop);
+    };
+    motionQuery.addEventListener("change", onMotionChange);
+
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
       cancelAnimationFrame(frame);
@@ -394,6 +402,7 @@ export default function HeroField() {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       themeObserver.disconnect();
+      motionQuery.removeEventListener("change", onMotionChange);
       intersectionObserver.disconnect();
     };
   }, []);

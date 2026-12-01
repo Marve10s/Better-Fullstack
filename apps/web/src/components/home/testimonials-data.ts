@@ -2,7 +2,7 @@ export type Testimonial = {
   name: string;
   avatar: string;
   comment: string;
-  gif?: string;
+  gif?: { src: string; still: string; width: number; height: number };
 };
 
 export type LikedByPerson = {
@@ -89,7 +89,12 @@ export const ROW_2: Testimonial[] = [
     avatar:
       "https://media.daily.dev/image/upload/s--_XufsF_I--/f_auto/v1741599580/avatars/avatar_J12t3Jj2x",
     comment: "something like this...",
-    gif: "https://media.tenor.com/iTZFtJIiiZMAAAAC/rick-sanchez.gif",
+    gif: {
+      src: "https://media.tenor.com/iTZFtJIiiZMAAAAC/rick-sanchez.gif",
+      still: "/testimonials/rick-sanchez.jpg",
+      width: 498,
+      height: 288,
+    },
   },
   {
     name: "Franco Carrara",
@@ -151,7 +156,12 @@ export const ROW_3: Testimonial[] = [
     name: "Gaurab Gogoi",
     avatar: "https://avatars.githubusercontent.com/u/67511840?s=64&v=4",
     comment: "Perfect.",
-    gif: "https://media.tenor.com/QiIRP06rosgAAAAC/wow-oh-my.gif",
+    gif: {
+      src: "https://media.tenor.com/QiIRP06rosgAAAAC/wow-oh-my.gif",
+      still: "/testimonials/wow-oh-my.jpg",
+      width: 346,
+      height: 498,
+    },
   },
 ];
 

@@ -142,36 +142,41 @@ export const AGENT_TABS: readonly AgentTab[] = [
   },
 ] as const;
 
-const MAIN_TAB_IDS = ["claude-code", "codex", "cursor", "antigravity"] as const;
-const MAIN_TABS = AGENT_TABS.filter((tab) =>
-  MAIN_TAB_IDS.includes(tab.id as (typeof MAIN_TAB_IDS)[number]),
-);
-const MORE_TABS = AGENT_TABS.filter(
-  (tab) => !MAIN_TAB_IDS.includes(tab.id as (typeof MAIN_TAB_IDS)[number]),
-);
+const DEFAULT_MAIN_TAB_IDS: readonly string[] = ["claude-code", "codex", "cursor", "antigravity"];
 
-export function AgentCommandTabs({ className }: { className?: string }) {
-  const [agentId, setAgentId] = useState<string>(AGENT_TABS[0].id);
-  const [copied, setCopied] = useState(false);
+export function AgentCommandTabs({
+  className,
+  hintClassName = "text-muted-foreground",
+  mainTabIds = DEFAULT_MAIN_TAB_IDS,
+}: {
+  className?: string;
+  hintClassName?: string;
+  mainTabIds?: readonly string[];
+}) {
+  const mainTabs = AGENT_TABS.filter((tab) => mainTabIds.includes(tab.id));
+  const moreTabs = AGENT_TABS.filter((tab) => !mainTabIds.includes(tab.id));
+  const [agentId, setAgentId] = useState(mainTabs[0]?.id ?? AGENT_TABS[0].id);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const agent = AGENT_TABS.find((tab) => tab.id === agentId) ?? AGENT_TABS[0];
+  const copied = copiedId === agent.id;
 
   const copy = useCallback(() => {
-    const command = AGENT_TABS.find((tab) => tab.id === agentId)?.command ?? "";
+    const { id, command } = agent;
     navigator.clipboard.writeText(command).then(
       () => {
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1600);
+        setCopiedId(id);
+        window.setTimeout(() => setCopiedId((current) => (current === id ? null : current)), 1600);
         return;
       },
       () => {},
     );
-  }, [agentId]);
+  }, [agent]);
 
   return (
     <div className={className}>
-      <div className="overflow-hidden rounded-md border border-border bg-card">
+      <div className="overflow-hidden rounded-md border border-border bg-card text-card-foreground">
         <div className="flex flex-wrap border-b border-border">
-          {MAIN_TABS.map((tab) => (
+          {mainTabs.map((tab) => (
             <AgentTabButton
               key={tab.id}
               tab={tab}
@@ -179,7 +184,7 @@ export function AgentCommandTabs({ className }: { className?: string }) {
               onSelect={setAgentId}
             />
           ))}
-          <MoreAgentsTab activeId={agentId} onSelect={setAgentId} />
+          <MoreAgentsTab tabs={moreTabs} activeId={agentId} onSelect={setAgentId} />
         </div>
         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4">
           <code className="truncate font-mono text-xs sm:text-sm">
@@ -199,7 +204,7 @@ export function AgentCommandTabs({ className }: { className?: string }) {
           </button>
         </div>
       </div>
-      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+      <p className={cn("mt-2 font-mono text-[10px] uppercase tracking-[0.18em]", hintClassName)}>
         {agent.target ? m.llmPasteInto({ target: agent.target }) : m.llmRunInTerminal()}
       </p>
     </div>
@@ -207,13 +212,15 @@ export function AgentCommandTabs({ className }: { className?: string }) {
 }
 
 function MoreAgentsTab({
+  tabs,
   activeId,
   onSelect,
 }: {
+  tabs: readonly AgentTab[];
   activeId: string;
   onSelect: (id: string) => void;
 }) {
-  const selected = MORE_TABS.find((tab) => tab.id === activeId);
+  const selected = tabs.find((tab) => tab.id === activeId);
 
   return (
     <DropdownMenu>
@@ -230,7 +237,7 @@ function MoreAgentsTab({
         <ChevronDown className="size-3.5" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-52">
-        {MORE_TABS.map((tab) => (
+        {tabs.map((tab) => (
           <MoreAgentItem key={tab.id} tab={tab} onSelect={onSelect} />
         ))}
       </DropdownMenuContent>
@@ -282,15 +289,7 @@ function AgentTabButton({
   );
 }
 
-export function AgentTabIcon({
-  tab,
-  active,
-  monoColor,
-}: {
-  tab: AgentTab;
-  active: boolean;
-  monoColor?: string;
-}) {
+function AgentTabIcon({ tab, active }: { tab: AgentTab; active: boolean }) {
   const { resolvedTheme } = useTheme();
 
   if (tab.openaiMark) {
@@ -305,9 +304,9 @@ export function AgentTabIcon({
     return null;
   }
 
-  const themeColor = !active && resolvedTheme === "dark" ? "e5e5e5" : "171717";
+  const monoColor = !active && resolvedTheme === "dark" ? "e5e5e5" : "171717";
   const src = tab.mono
-    ? `https://cdn.simpleicons.org/${tab.iconSlug}/${monoColor ?? themeColor}`
+    ? `https://cdn.simpleicons.org/${tab.iconSlug}/${monoColor}`
     : `https://cdn.simpleicons.org/${tab.iconSlug}`;
 
   return <img src={src} alt="" width={16} height={16} className="size-3.5 sm:size-4" />;

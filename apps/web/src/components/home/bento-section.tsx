@@ -16,21 +16,21 @@ const WINDOW =
   "overflow-hidden rounded-2xl border border-ink/10 bg-surface/95 shadow-[0_30px_60px_-30px_rgb(27_26_23/0.55)] dark:border-white/10";
 
 const STACK = [
-  { group: "Frontend", id: "tanstack-start", name: "TanStack Start" },
-  { group: "Backend", id: "hono", name: "Hono" },
-  { group: "ORM", id: "drizzle", name: "Drizzle" },
-  { group: "Database", id: "postgres", name: "Postgres" },
-  { group: "Auth", id: "better-auth", name: "Better Auth" },
-  { group: "Payments", id: "stripe", name: "Stripe" },
+  { group: m.homeMockFrontend, id: "tanstack-start", name: "TanStack Start" },
+  { group: m.homeMockBackend, id: "hono", name: "Hono" },
+  { group: () => "ORM", id: "drizzle", name: "Drizzle" },
+  { group: m.homeMockDatabase, id: "postgres", name: "Postgres" },
+  { group: m.homeMockAuth, id: "better-auth", name: "Better Auth" },
+  { group: m.homeMockPayments, id: "stripe", name: "Stripe" },
 ] as const;
 
-const CLI_LINES = [
+const cliLines = () => [
   { mark: "$", text: "bun create better-fullstack@latest", strong: true },
-  { mark: "◇", text: "Project name · my-app" },
-  { mark: "◇", text: "Frontend · TanStack Start" },
-  { mark: "◇", text: "Backend · Hono" },
-  { mark: "◇", text: "Database · Postgres + Drizzle" },
-  { mark: "✔", text: "Project ready in ./my-app", done: true },
+  { mark: "◇", text: `${m.homeMockProjectName()} · my-app` },
+  { mark: "◇", text: `${m.homeMockFrontend()} · TanStack Start` },
+  { mark: "◇", text: `${m.homeMockBackend()} · Hono` },
+  { mark: "◇", text: `${m.homeMockDatabase()} · Postgres + Drizzle` },
+  { mark: "✔", text: m.homeMockProjectReady({ path: "./my-app" }), done: true },
 ];
 
 const MCP_TOOLS = ["bfs_check_compatibility", "bfs_plan_project", "bfs_create_project"];
@@ -69,7 +69,7 @@ function BuilderMock() {
             <TechIcon techId={part.id} name={part.name} className="size-5 shrink-0" />
             <div className="min-w-0">
               <p className="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-soft">
-                {part.group}
+                {part.group()}
               </p>
               <p className="truncate text-xs font-semibold text-ink">{part.name}</p>
             </div>
@@ -90,7 +90,7 @@ function BuilderMock() {
 function CliMock() {
   return (
     <div className="rounded-2xl bg-[#12130e] p-4 font-mono text-[11px] leading-6 text-[#e9edd9] shadow-[0_24px_48px_-28px_rgb(0_0_0/0.7)]">
-      {CLI_LINES.map((line) => (
+      {cliLines().map((line) => (
         <p key={line.text} className="flex gap-2">
           <span className={line.done ? "text-brand" : "text-white/40"}>{line.mark}</span>
           <span
@@ -112,7 +112,7 @@ function McpMock() {
   return (
     <div className={cn(WINDOW, "p-3 text-xs")}>
       <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ink px-3 py-2 text-surface dark:bg-white/90 dark:text-[#12130e]">
-        Make a SaaS starter with auth and Stripe
+        {m.homeMockMcpPrompt()}
       </p>
       <div className="mt-2 flex flex-wrap gap-1">
         {MCP_TOOLS.map((tool) => (
@@ -126,7 +126,7 @@ function McpMock() {
         ))}
       </div>
       <p className="mt-2 max-w-[90%] rounded-2xl rounded-bl-md bg-ink/[0.05] px-3 py-2 text-ink dark:bg-white/[0.06]">
-        Created my-saas with TanStack Start, Hono, Drizzle, Better Auth and Stripe.
+        {m.homeMockMcpReply()}
       </p>
     </div>
   );
