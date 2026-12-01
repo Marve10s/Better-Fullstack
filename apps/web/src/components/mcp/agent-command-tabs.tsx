@@ -162,12 +162,16 @@ export function AgentCommandTabs({
   const agent = AGENT_TABS.find((tab) => tab.id === agentId) ?? AGENT_TABS[0];
   const copied = copiedId === agent.id;
 
-  const select = useCallback((id: string) => {
-    copyToken.current += 1;
-    window.clearTimeout(copyTimer.current);
-    setCopiedId(null);
-    setAgentId(id);
-  }, []);
+  const select = useCallback(
+    (id: string) => {
+      if (id === agentId) return;
+      copyToken.current += 1;
+      window.clearTimeout(copyTimer.current);
+      setCopiedId(null);
+      setAgentId(id);
+    },
+    [agentId],
+  );
 
   const copy = useCallback(() => {
     const { id, command } = agent;
@@ -216,7 +220,7 @@ export function AgentCommandTabs({
       </div>
       <p
         className={cn(
-          "mt-2 font-mono text-[10px] tracking-[0.12em] [overflow-wrap:anywhere] first-letter:uppercase",
+          "mt-2 font-mono text-[10px] tracking-[0.12em] [overflow-wrap:anywhere]",
           hintClassName,
         )}
       >

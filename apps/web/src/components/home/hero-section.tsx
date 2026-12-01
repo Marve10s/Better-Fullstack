@@ -252,6 +252,7 @@ export default function HeroSection() {
                   key={entry.id}
                   type="button"
                   onClick={() => {
+                    if (entry.id === shape) return;
                     clearCopied();
                     setShape(entry.id);
                   }}
@@ -284,6 +285,7 @@ export default function HeroSection() {
                     key={entry}
                     type="button"
                     onClick={() => {
+                      if (entry === pm) return;
                       clearCopied();
                       setPm(entry);
                     }}
@@ -321,6 +323,7 @@ export default function HeroSection() {
                   key={entry}
                   type="button"
                   onClick={() => {
+                    if (entry === pm) return;
                     clearCopied();
                     setPm(entry);
                   }}
