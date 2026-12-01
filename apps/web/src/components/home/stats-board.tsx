@@ -29,7 +29,11 @@ type Row = { label: string; value: string };
 
 const superscript = (value: string | number) =>
   String(value).replace(/\d/g, (digit) => SUPERSCRIPT[Number(digit)] ?? digit);
-const scientific = ({ mantissa, exponent }: Scientific) => `${mantissa}×10${superscript(exponent)}`;
+const scientific = ({ mantissa, exponent }: Scientific) =>
+  `${Number(mantissa).toLocaleString(getLocaleDateTag(getLocale()), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}×10${superscript(exponent)}`;
 const grouped = (value: number) => value.toLocaleString(getLocaleDateTag(getLocale()));
 
 const rows = (): Row[] => [
@@ -142,7 +146,7 @@ function Board({
           {line.map((cell, column) => {
             const settleAt =
               SETTLE_BASE_MS + column * SETTLE_PER_COLUMN_MS + rowIndex * SETTLE_PER_ROW_MS;
-            const flipping = !still && cell.char !== " " && elapsed < settleAt;
+            const flipping = !still && cell.char.trim() !== "" && elapsed < settleAt;
             const glyph = flipping
               ? FLAP_GLYPHS[
                   Math.floor(elapsed / SWAP_MS + column * 7 + rowIndex * 3) % FLAP_GLYPHS.length

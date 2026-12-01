@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import {
   TbArrowNarrowRight as ArrowNarrowRight,
   TbCheck as Check,
@@ -156,15 +156,19 @@ export default function HeroSection() {
   const flags = SHAPES.find((entry) => entry.id === shape)?.flags ?? "";
   const command = [PACKAGE_MANAGER_COMMANDS[pm], flags].filter(Boolean).join(" ");
   const copied = copiedCommand === command;
+  const copyTimer = useRef(0);
+
+  const clearCopied = () => {
+    window.clearTimeout(copyTimer.current);
+    setCopiedCommand(null);
+  };
 
   const copy = () => {
     navigator.clipboard.writeText(command).then(
       () => {
+        window.clearTimeout(copyTimer.current);
         setCopiedCommand(command);
-        window.setTimeout(
-          () => setCopiedCommand((current) => (current === command ? null : current)),
-          1600,
-        );
+        copyTimer.current = window.setTimeout(() => setCopiedCommand(null), 1600);
         return;
       },
       () => {},
@@ -242,7 +246,10 @@ export default function HeroSection() {
                 <button
                   key={entry.id}
                   type="button"
-                  onClick={() => setShape(entry.id)}
+                  onClick={() => {
+                    clearCopied();
+                    setShape(entry.id);
+                  }}
                   aria-pressed={shape === entry.id}
                   className={cn(
                     "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors",
@@ -271,7 +278,10 @@ export default function HeroSection() {
                   <button
                     key={entry}
                     type="button"
-                    onClick={() => setPm(entry)}
+                    onClick={() => {
+                      clearCopied();
+                      setPm(entry);
+                    }}
                     aria-pressed={pm === entry}
                     aria-label={entry}
                     title={entry}
@@ -305,7 +315,10 @@ export default function HeroSection() {
                 <button
                   key={entry}
                   type="button"
-                  onClick={() => setPm(entry)}
+                  onClick={() => {
+                    clearCopied();
+                    setPm(entry);
+                  }}
                   aria-pressed={pm === entry}
                   aria-label={entry}
                   title={entry}

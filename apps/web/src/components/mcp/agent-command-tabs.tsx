@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { TbCheck as Check, TbChevronDown as ChevronDown, TbCopy as Copy } from "react-icons/tb";
 
 import { OpenAIMark } from "@/components/home/provider-marks";
@@ -157,15 +157,23 @@ export function AgentCommandTabs({
   const moreTabs = AGENT_TABS.filter((tab) => !mainTabIds.includes(tab.id));
   const [agentId, setAgentId] = useState(mainTabs[0]?.id ?? AGENT_TABS[0].id);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimer = useRef(0);
   const agent = AGENT_TABS.find((tab) => tab.id === agentId) ?? AGENT_TABS[0];
   const copied = copiedId === agent.id;
+
+  const select = useCallback((id: string) => {
+    window.clearTimeout(copyTimer.current);
+    setCopiedId(null);
+    setAgentId(id);
+  }, []);
 
   const copy = useCallback(() => {
     const { id, command } = agent;
     navigator.clipboard.writeText(command).then(
       () => {
+        window.clearTimeout(copyTimer.current);
         setCopiedId(id);
-        window.setTimeout(() => setCopiedId((current) => (current === id ? null : current)), 1600);
+        copyTimer.current = window.setTimeout(() => setCopiedId(null), 1600);
         return;
       },
       () => {},
@@ -177,17 +185,14 @@ export function AgentCommandTabs({
       <div className="overflow-hidden rounded-md border border-border bg-card text-card-foreground">
         <div className="flex flex-wrap border-b border-border">
           {mainTabs.map((tab) => (
-            <AgentTabButton
-              key={tab.id}
-              tab={tab}
-              active={agentId === tab.id}
-              onSelect={setAgentId}
-            />
+            <AgentTabButton key={tab.id} tab={tab} active={agentId === tab.id} onSelect={select} />
           ))}
-          <MoreAgentsTab tabs={moreTabs} activeId={agentId} onSelect={setAgentId} />
+          {moreTabs.length > 0 ? (
+            <MoreAgentsTab tabs={moreTabs} activeId={agentId} onSelect={select} />
+          ) : null}
         </div>
         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4">
-          <code className="truncate font-mono text-xs sm:text-sm">
+          <code className="min-w-0 break-all font-mono text-xs sm:text-sm">
             {agent.shell ? <span className="text-ink dark:text-brand">$ </span> : null}
             {agent.command}
           </code>
@@ -204,7 +209,13 @@ export function AgentCommandTabs({
           </button>
         </div>
       </div>
-      <p className={cn("mt-2 font-mono text-[10px] uppercase tracking-[0.18em]", hintClassName)}>
+      <p
+        className={cn(
+          "mt-2 font-mono text-[10px] tracking-[0.18em] [overflow-wrap:anywhere]",
+          !agent.target && "uppercase",
+          hintClassName,
+        )}
+      >
         {agent.target ? m.llmPasteInto({ target: agent.target }) : m.llmRunInTerminal()}
       </p>
     </div>
