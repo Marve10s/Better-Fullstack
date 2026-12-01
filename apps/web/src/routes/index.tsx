@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import AiAnswerSection from "@/components/home/ai-answer-section";
-import CombinationsSection from "@/components/home/combinations-section";
-import ContributorsSection from "@/components/home/contributors-section";
-import FeaturesSection from "@/components/home/features-section";
+import AgentSection from "@/components/home/agent-section";
+import BentoSection from "@/components/home/bento-section";
 import Footer from "@/components/home/footer";
-import { HERO_SCENE_PRELOAD_SCRIPT } from "@/components/home/hero-scene";
+import { HERO_START_SCRIPT } from "@/components/home/hero-field";
 import HeroSection from "@/components/home/hero-section";
 import LaunchRadarStrip from "@/components/home/launch-radar-strip";
+import SponsorBand from "@/components/home/sponsor-band";
+import StatsBoard from "@/components/home/stats-board";
 import TestimonialsSection from "@/components/home/testimonials-section";
 import {
   DEFAULT_OG_IMAGE_ALT,
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/")({
         { name: "twitter:image:alt", content: DEFAULT_OG_IMAGE_ALT },
       ],
       links: [{ rel: "canonical", href: canonicalUrl("/") }],
-      scripts: [{ children: HERO_SCENE_PRELOAD_SCRIPT }],
+      scripts: [{ children: HERO_START_SCRIPT }],
     };
   },
   component: HomePage,
@@ -54,17 +54,15 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   return (
-    <main className="min-h-svh">
-      <div className="mx-auto max-w-[1480px] border-x border-border">
-        <LaunchRadarStrip />
-        <HeroSection />
-        <FeaturesSection />
-        <CombinationsSection />
-        <TestimonialsSection />
-        <AiAnswerSection />
-        <ContributorsSection />
-        <Footer />
-      </div>
+    <main className="min-h-svh overflow-x-clip">
+      <LaunchRadarStrip />
+      <HeroSection />
+      <BentoSection />
+      <StatsBoard />
+      <AgentSection />
+      <TestimonialsSection />
+      <SponsorBand />
+      <Footer />
     </main>
   );
 }

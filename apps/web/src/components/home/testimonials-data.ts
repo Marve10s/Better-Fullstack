@@ -2,7 +2,7 @@ export type Testimonial = {
   name: string;
   avatar: string;
   comment: string;
-  gif?: string;
+  gif?: { src: string; still: string; width: number; height: number };
 };
 
 export type LikedByPerson = {
@@ -89,7 +89,12 @@ export const ROW_2: Testimonial[] = [
     avatar:
       "https://media.daily.dev/image/upload/s--_XufsF_I--/f_auto/v1741599580/avatars/avatar_J12t3Jj2x",
     comment: "something like this...",
-    gif: "https://media.tenor.com/iTZFtJIiiZMAAAAC/rick-sanchez.gif",
+    gif: {
+      src: "https://media.tenor.com/iTZFtJIiiZMAAAAC/rick-sanchez.gif",
+      still: "/testimonials/rick-sanchez.jpg",
+      width: 498,
+      height: 288,
+    },
   },
   {
     name: "Franco Carrara",
@@ -151,7 +156,12 @@ export const ROW_3: Testimonial[] = [
     name: "Gaurab Gogoi",
     avatar: "https://avatars.githubusercontent.com/u/67511840?s=64&v=4",
     comment: "Perfect.",
-    gif: "https://media.tenor.com/QiIRP06rosgAAAAC/wow-oh-my.gif",
+    gif: {
+      src: "https://media.tenor.com/QiIRP06rosgAAAAC/wow-oh-my.gif",
+      still: "/testimonials/wow-oh-my.jpg",
+      width: 346,
+      height: 498,
+    },
   },
 ];
 
@@ -222,5 +232,38 @@ export const LIKED_BY: LikedByPerson[] = [
     handle: "emanueledpt",
     avatar: "https://avatars.githubusercontent.com/Emanuele-web04?s=80",
     role: "Indie hacker · iOS & web builder",
+  },
+];
+
+export const CONTRIBUTORS: LikedByPerson[] = [
+  {
+    name: "Ethan Shoe",
+    handle: "EthanShoeDev",
+    avatar: "https://avatars.githubusercontent.com/EthanShoeDev?s=80",
+    role: "QA & testing",
+  },
+  {
+    name: "Alisha",
+    handle: "Alisha-21-cloud",
+    avatar: "https://avatars.githubusercontent.com/Alisha-21-cloud?s=80",
+    role: "Vinext framework, Docker Compose, Polar + Convex",
+  },
+  {
+    name: "Divith S",
+    handle: "Divith123",
+    avatar: "https://avatars.githubusercontent.com/Divith123?s=80",
+    role: "Version channels, builder parity",
+  },
+  {
+    name: "Kavin B",
+    handle: "Kavin-Bakyaraj",
+    avatar: "https://avatars.githubusercontent.com/Kavin-Bakyaraj?s=80",
+    role: "Elasticsearch search engine support",
+  },
+  {
+    name: "T",
+    handle: "taltas",
+    avatar: "https://avatars.githubusercontent.com/taltas?s=80",
+    role: "Zoo Code docs, Resend React types",
   },
 ];
