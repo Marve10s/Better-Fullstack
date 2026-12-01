@@ -174,7 +174,7 @@ export default function HeroSection() {
 
         <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pt-14 pb-[clamp(7rem,14vw,13rem)] text-center sm:px-8 sm:pt-16 xl:mx-0 xl:w-[52%] xl:max-w-none xl:items-start xl:py-20 xl:pl-[clamp(3rem,6vw,7rem)] xl:pr-0 xl:text-left">
           <h1
-            style={{ animationDelay: "1.5s" }}
+            style={{ animationDelay: "0.15s" }}
             className="hero-rise text-balance text-[44px] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl lg:text-[84px] xl:text-[clamp(64px,5.6vw,84px)]"
           >
             <span className="block">{m.homeStarterTitleA()}</span>
@@ -182,7 +182,7 @@ export default function HeroSection() {
           </h1>
 
           <p
-            style={{ animationDelay: "1.62s" }}
+            style={{ animationDelay: "0.27s" }}
             className="hero-rise mt-6 max-w-xl whitespace-pre-line text-pretty text-base leading-relaxed text-soft sm:mt-7 sm:text-lg"
           >
             {m
@@ -214,7 +214,7 @@ export default function HeroSection() {
           </p>
 
           <div
-            style={{ animationDelay: "1.72s" }}
+            style={{ animationDelay: "0.37s" }}
             className="hero-rise mt-8 flex w-full justify-center sm:mt-10 xl:justify-start"
           >
             <Link
@@ -230,7 +230,7 @@ export default function HeroSection() {
           </div>
 
           <div
-            style={{ animationDelay: "1.82s" }}
+            style={{ animationDelay: "0.47s" }}
             className="hero-rise mt-5 w-full max-w-2xl rounded-[26px] border border-ink/10 bg-surface/60 p-2 text-left shadow-[0_24px_48px_-28px_rgb(27_26_23/0.45)] backdrop-blur-xl dark:border-white/12"
           >
             <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
@@ -286,7 +286,7 @@ export default function HeroSection() {
               <button
                 type="button"
                 onClick={copy}
-                aria-label={m.homeCopyCommand()}
+                aria-label={copied ? m.navCommandCopied() : m.homeCopyCommand()}
                 className={cn(
                   "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface text-ink shadow-sm transition active:scale-95",
                   FOCUS_RING,
@@ -318,7 +318,7 @@ export default function HeroSection() {
           </div>
 
           <div
-            style={{ animationDelay: "1.92s" }}
+            style={{ animationDelay: "0.57s" }}
             className="hero-rise mt-9 flex flex-col items-center gap-3 xl:items-start"
           >
             <AvatarRow

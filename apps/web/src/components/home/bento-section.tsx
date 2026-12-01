@@ -60,15 +60,15 @@ function BuilderMock() {
   return (
     <div className={cn(WINDOW, "w-full max-w-[560px]")}>
       <WindowBar title="better-fullstack.dev/new" />
-      <div className="grid grid-cols-2 gap-1.5 p-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-1.5 p-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
         {STACK.map((part) => (
           <div
             key={part.id}
             className="flex items-center gap-2 rounded-xl bg-ink/[0.04] px-2.5 py-2 dark:bg-white/[0.05]"
           >
-            <TechIcon techId={part.id} name={part.name} className="size-5" />
+            <TechIcon techId={part.id} name={part.name} className="size-5 shrink-0" />
             <div className="min-w-0">
-              <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-soft">
+              <p className="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-soft">
                 {part.group}
               </p>
               <p className="truncate text-xs font-semibold text-ink">{part.name}</p>
@@ -91,9 +91,15 @@ function CliMock() {
   return (
     <div className="rounded-2xl bg-[#12130e] p-4 font-mono text-[11px] leading-6 text-[#e9edd9] shadow-[0_24px_48px_-28px_rgb(0_0_0/0.7)]">
       {CLI_LINES.map((line) => (
-        <p key={line.text} className="flex gap-2 truncate">
+        <p key={line.text} className="flex gap-2">
           <span className={line.done ? "text-brand" : "text-white/40"}>{line.mark}</span>
-          <span className={cn(line.strong && "font-semibold", line.done && "text-brand")}>
+          <span
+            className={cn(
+              "min-w-0 truncate",
+              line.strong && "font-semibold",
+              line.done && "text-brand",
+            )}
+          >
             {line.text}
           </span>
         </p>
@@ -132,10 +138,12 @@ function LanguagesMock() {
       {HOME_FEATURE_OPTIONS.ecosystems.map((language) => (
         <div
           key={language.id}
-          className="flex flex-col items-center gap-1.5 rounded-2xl bg-surface/80 px-1 py-2.5 dark:bg-white/[0.06]"
+          className="flex min-w-0 flex-col items-center gap-1.5 overflow-hidden rounded-2xl bg-surface/80 px-1 py-2.5 dark:bg-white/[0.06]"
         >
           <TechIcon techId={language.id} name={language.name} className="size-6" />
-          <span className="truncate text-[10px] font-medium text-ink">{language.name}</span>
+          <span className="max-w-full truncate text-center text-[10px] font-medium text-ink">
+            {language.name}
+          </span>
         </div>
       ))}
     </div>
@@ -196,7 +204,7 @@ export default function BentoSection() {
           </Art>
         </article>
 
-        <div className="grid gap-2 sm:gap-3 md:grid-cols-3">
+        <div className="grid gap-2 sm:gap-3 lg:grid-cols-3">
           <SmallCard
             title={m.homeBentoCliTitle()}
             body={m.homeBentoCliBody()}

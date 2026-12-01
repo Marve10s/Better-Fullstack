@@ -101,7 +101,7 @@ export default function Footer() {
       <div aria-hidden className="home-footer-grain absolute inset-0 -z-10" />
 
       <div className="mx-auto grid min-h-[min(100svh,820px)] max-w-[1576px] grid-rows-[1fr_auto] gap-12 px-6 pt-20 pb-8 sm:px-12">
-        <div className="grid items-center gap-14 lg:grid-cols-3">
+        <div className="grid items-center gap-14 lg:grid-cols-[1fr_auto_1fr]">
           <Link
             to="/"
             className="flex items-center gap-3 justify-self-center lg:justify-self-start"
@@ -167,7 +167,7 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <p className="justify-self-center text-center text-4xl font-semibold tracking-[-0.045em] sm:text-5xl lg:justify-self-end lg:text-right lg:text-4xl xl:whitespace-nowrap xl:text-5xl">
+          <p className="justify-self-center text-center text-4xl font-semibold tracking-[-0.045em] sm:text-5xl lg:justify-self-end lg:text-right lg:text-4xl xl:text-5xl">
             {m.footerMotto()}
           </p>
         </div>

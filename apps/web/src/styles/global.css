@@ -240,7 +240,8 @@
   opacity: 0.12;
 }
 
-.dark .home-grain-fill::after {
+.dark .home-grain-fill:not(.home-grain-ink)::after,
+.home-grain-fill.dark::after {
   background-image: var(--hero-speck-light);
   opacity: 0.08;
 }
@@ -307,11 +308,16 @@
   animation: scroll-up linear infinite reverse;
 }
 
-.home-testimonial-wall:hover .home-testimonial-column {
+.home-testimonial-wall:hover .home-testimonial-column,
+.home-testimonial-wall[data-paused] .home-testimonial-column {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-testimonial-wall {
+    mask-image: none;
+  }
+
   .home-testimonial-column {
     animation: none;
   }
@@ -334,17 +340,6 @@
   background-size: 256px;
   opacity: 0.16;
   mix-blend-mode: multiply;
-}
-
-.home-footer::before {
-  background: linear-gradient(180deg, #6c8c25 0%, #c6e853 100%);
-  opacity: 0.55;
-  filter: blur(18px);
-}
-
-.home-footer::after {
-  background-image: radial-gradient(circle, #d9f27a 0.9px, transparent 1.35px);
-  background-size: 4px 4px;
 }
 
 @supports (animation-timeline: view()) {

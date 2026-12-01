@@ -133,6 +133,11 @@ export default function AgentSection() {
   const [copied, setCopied] = useState(false);
   const agent = AGENT_TABS.find((tab) => tab.id === agentId) ?? MAIN_AGENTS[0];
 
+  const select = useCallback((id: string) => {
+    setAgentId(id);
+    setCopied(false);
+  }, []);
+
   const copy = () => {
     navigator.clipboard.writeText(agent.command).then(
       () => {
@@ -146,7 +151,7 @@ export default function AgentSection() {
 
   return (
     <section className="mx-auto max-w-[calc(1576px+1.5rem)] px-2 pt-2 sm:px-3 sm:pt-3">
-      <div className="home-grain-fill relative grid items-center gap-10 overflow-hidden grid-cols-1 rounded-[28px] bg-brand px-6 py-14 text-[#12130e] sm:rounded-[36px] sm:px-12 sm:py-20 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="home-grain-fill home-grain-ink relative grid items-center gap-10 overflow-hidden grid-cols-1 rounded-[28px] bg-brand px-6 py-14 text-[#12130e] sm:rounded-[36px] sm:px-12 sm:py-20 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em]">
             {m.homeAgentEyebrow()}
@@ -169,14 +174,9 @@ export default function AgentSection() {
           <div className="mt-3 max-w-xl overflow-hidden rounded-2xl bg-[#f7f9ee] shadow-[0_24px_48px_-30px_rgb(18_19_14/0.6)]">
             <div className="flex flex-wrap gap-1 border-b border-[#12130e]/10 p-1.5">
               {MAIN_AGENTS.map((tab) => (
-                <AgentButton
-                  key={tab.id}
-                  tab={tab}
-                  active={agentId === tab.id}
-                  onSelect={setAgentId}
-                />
+                <AgentButton key={tab.id} tab={tab} active={agentId === tab.id} onSelect={select} />
               ))}
-              <MoreAgentsMenu activeId={agentId} onSelect={setAgentId} />
+              <MoreAgentsMenu activeId={agentId} onSelect={select} />
             </div>
             <div className="flex items-center gap-3 py-3 pr-2 pl-4">
               {agent.shell ? (

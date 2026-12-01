@@ -1,5 +1,5 @@
-import { useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useInView } from "motion/react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 import { useProjectStats } from "@/components/home/hero-stats";
 import { cn } from "@/lib/platform/utils";
@@ -16,6 +16,8 @@ const SETTLE_PER_ROW_MS = 90;
 const SWAP_MS = 70;
 const FLIP_RUN_MS = 3200;
 const TRIAL_TICK_MS = 60;
+const STILL_TRIAL_TICK_MS = 1000;
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const { totalScientific, yearsAtOneMillisecondScientific, universeLifetimesScientific } =
   HOME_COMBINATIONS_METRICS;
@@ -28,7 +30,7 @@ const superscript = (value: string | number) =>
 const scientific = ({ mantissa, exponent }: Scientific) => `${mantissa}×10${superscript(exponent)}`;
 const grouped = (value: number) => value.toLocaleString("en-US");
 
-const ROWS: Row[] = [
+const rows = (): Row[] => [
   {
     label: m.homeLayerLanguageEcosystems(),
     value: grouped(HOME_FEATURE_OPTIONS.ecosystems.length),
@@ -45,7 +47,9 @@ const ROWS: Row[] = [
 function boardCells(rows: Row[]) {
   const columns = Math.max(
     MIN_COLUMNS,
-    ...rows.map((row) => Array.from(row.label).length + Array.from(row.value).length + 3),
+    ...rows.map(
+      (row) => Array.from(row.label.toUpperCase()).length + Array.from(row.value).length + 3,
+    ),
   );
   const cells = rows.map((row) => {
     const label = Array.from(row.label.toUpperCase());
@@ -58,7 +62,19 @@ function boardCells(rows: Row[]) {
   return { columns, cells };
 }
 
-const BOARD = boardCells(ROWS);
+function subscribeToReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function useStill() {
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false,
+  );
+}
 
 function useElapsed(running: boolean, until: number) {
   const [elapsed, setElapsed] = useState(0);
@@ -68,7 +84,7 @@ function useElapsed(running: boolean, until: number) {
     const start = performance.now();
     let frame = 0;
     const tick = (now: number) => {
-      setElapsed(now - start);
+      setElapsed(Math.max(0, now - start));
       if (now - start < until) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -78,30 +94,48 @@ function useElapsed(running: boolean, until: number) {
   return elapsed;
 }
 
-function useTried(running: boolean) {
+function TrialCounter() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref);
+  const still = useStill();
   const [tried, setTried] = useState(0);
+  const startRef = useRef(0);
 
   useEffect(() => {
-    if (!running) return;
-    const start = performance.now();
+    if (!inView) return;
+    if (!startRef.current) startRef.current = performance.now();
     const timer = window.setInterval(
-      () => setTried(Math.floor(performance.now() - start)),
-      TRIAL_TICK_MS,
+      () => setTried(Math.floor(performance.now() - startRef.current)),
+      still ? STILL_TRIAL_TICK_MS : TRIAL_TICK_MS,
     );
     return () => window.clearInterval(timer);
-  }, [running]);
+  }, [inView, still]);
 
-  return tried;
+  return (
+    <span ref={ref} className="font-semibold tabular-nums text-brand">
+      {grouped(tried)}
+    </span>
+  );
 }
 
-function Board({ elapsed, inView, still }: { elapsed: number; inView: boolean; still: boolean }) {
+function Board({
+  board,
+  elapsed,
+  inView,
+  still,
+}: {
+  board: ReturnType<typeof boardCells>;
+  elapsed: number;
+  inView: boolean;
+  still: boolean;
+}) {
   return (
     <div aria-hidden className="hidden [container-type:inline-size] sm:block">
-      {BOARD.cells.map((line, rowIndex) => (
+      {board.cells.map((line, rowIndex) => (
         <div
-          key={ROWS[rowIndex]?.label}
+          key={line.map((cell) => cell.char).join("")}
           className="mb-[0.55cqw] grid gap-[0.4cqw]"
-          style={{ gridTemplateColumns: `repeat(${BOARD.columns}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${board.columns}, minmax(0, 1fr))` }}
         >
           {line.map((cell, column) => {
             const settleAt =
@@ -120,7 +154,7 @@ function Board({ elapsed, inView, still }: { elapsed: number; inView: boolean; s
                   cell.isValue ? "text-[#f3f7e4]" : "text-[#8f957f]",
                   flipping && "text-brand",
                 )}
-                style={{ "--flap-columns": BOARD.columns } as CSSProperties}
+                style={{ "--flap-columns": board.columns } as CSSProperties}
               >
                 {inView || still ? glyph : ""}
               </span>
@@ -136,9 +170,10 @@ export default function StatsBoard() {
   const stats = useProjectStats();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-15%" });
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = useStill();
   const elapsed = useElapsed(inView && !reducedMotion, FLIP_RUN_MS);
-  const tried = useTried(inView);
+  const layers = rows();
+  const board = boardCells(layers);
 
   const live = stats
     ? [
@@ -170,7 +205,7 @@ export default function StatsBoard() {
 
         <div ref={ref} className="mx-auto mt-10 max-w-5xl sm:mt-14">
           <dl className="grid gap-px overflow-hidden rounded-2xl bg-white/8 sm:sr-only">
-            {ROWS.map((row) => (
+            {layers.map((row) => (
               <div
                 key={row.label}
                 className="flex items-baseline justify-between gap-4 bg-[#121310] px-4 py-3"
@@ -182,14 +217,12 @@ export default function StatsBoard() {
               </div>
             ))}
           </dl>
-          <Board elapsed={elapsed} inView={inView} still={reducedMotion} />
+          <Board board={board} elapsed={elapsed} inView={inView} still={reducedMotion} />
 
           <p className="mt-6 text-center font-mono text-xs leading-relaxed text-soft sm:text-sm">
-            {m.homeCombosRate()}{" "}
-            <span className="font-semibold tabular-nums text-brand">{grouped(tried)}</span>{" "}
-            {m.homeCombosTried()} · {scientific(yearsAtOneMillisecondScientific)}{" "}
-            {m.homeCombosYearsToGo()} · {scientific(universeLifetimesScientific)}{" "}
-            {m.homeUniverseLifetimes()}
+            {m.homeCombosRate()} <TrialCounter /> {m.homeCombosTried()} ·{" "}
+            {scientific(yearsAtOneMillisecondScientific)} {m.homeCombosYearsToGo()} ·{" "}
+            {scientific(universeLifetimesScientific)} {m.homeUniverseLifetimes()}
           </p>
         </div>
       </div>

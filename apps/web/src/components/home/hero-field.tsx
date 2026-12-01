@@ -374,6 +374,12 @@ export default function HeroField() {
     });
     resizeObserver.observe(canvas);
 
+    const themeObserver = new MutationObserver(() => {
+      colorReadAt = -Infinity;
+      if (still) draw(performance.now());
+    });
+    themeObserver.observe(document.documentElement, { attributeFilter: ["class"] });
+
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
       cancelAnimationFrame(frame);
@@ -387,6 +393,7 @@ export default function HeroField() {
     return () => {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
+      themeObserver.disconnect();
       intersectionObserver.disconnect();
     };
   }, []);
