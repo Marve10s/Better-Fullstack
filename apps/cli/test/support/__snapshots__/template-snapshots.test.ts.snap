@@ -1902,16 +1902,16 @@ exports[`Template Snapshots Key File Content Snapshots key files: react-vite-sha
     "react-dom": "19.2.8",
     "react-router": "^8.5.3",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@hookform/resolvers": "^5.9.1",
-    "shadcn": "^4.23.1",
+    "shadcn": "^4.24.1",
     "@tanstack/react-form": "^1.33.0",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "zod": "catalog:",
     "dotenv": "catalog:",
     "@snapshot-react-vite-shadcn-lint/env": "workspace:*",
-    "radix-ui": "^1.8.1",
+    "radix-ui": "^1.8.2",
     "lucide-react": "^1.21.0",
     "@fontsource-variable/inter": "^5.3.0"
   },
@@ -1919,11 +1919,11 @@ exports[`Template Snapshots Key File Content Snapshots key files: react-vite-sha
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
     "typescript": "^5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "@snapshot-react-vite-shadcn-lint/config": "workspace:*"
   }
 }
@@ -2139,7 +2139,7 @@ export default defineConfig({
     "@types/bun": "catalog:",
     "@snapshot-react-vite-shadcn-lint/config": "workspace:*",
     "@shadcn/lint": "0.1.0",
-    "oxlint": "^1.95.0",
+    "oxlint": "^1.96.0",
     "oxfmt": "^0.56.0"
   }
 }
@@ -2392,7 +2392,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -2404,7 +2404,7 @@ export default app;
     "@snapshot-tanstack-router-minimal/api": "workspace:*",
     "@libsql/client": "catalog:",
     "libsql": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -2417,10 +2417,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-tanstack-router-minimal/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -2801,10 +2801,10 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -3210,7 +3210,7 @@ exports[`Template Snapshots Key File Content Snapshots key files: react-vite-web
     "react-dom": "19.2.8",
     "react-router": "^8.5.3",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "zod": "catalog:",
@@ -3222,11 +3222,11 @@ exports[`Template Snapshots Key File Content Snapshots key files: react-vite-web
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
     "typescript": "^5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "@snapshot-react-vite-webmcp/config": "workspace:*"
   }
 }
@@ -3615,7 +3615,7 @@ export default nextConfig;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.4.0",
     "next": "catalog:",
     "react": "19.2.8",
@@ -3628,7 +3628,7 @@ export default nextConfig;
     "@snapshot-next-self-fullstack/auth": "workspace:*",
     "@trpc/server": "catalog:",
     "@trpc/client": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@tanstack/react-query": "^5.108.4",
     "better-auth": "catalog:",
     "@tanstack/react-form": "^1.33.0",
@@ -3865,9 +3865,9 @@ export const trpc = createTRPCOptionsProxy<AppRouter>({
       "dotenv": "^17.4.2",
       "zod": "^4.6.7",
       "@types/bun": "^1.4.5",
-      "next": "^16.4.6",
-      "@trpc/server": "^11.32.2",
-      "@trpc/client": "^11.32.2",
+      "next": "^16.5.0",
+      "@trpc/server": "^11.36.4",
+      "@trpc/client": "^11.36.4",
       "better-auth": "1.6.22"
     }
   },
@@ -4473,11 +4473,11 @@ exports[`Template Snapshots Key File Content Snapshots key files: astro-react-in
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "@astrojs/react": "^6.0.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "@astrojs/node": "^11.1.14",
+    "@astrojs/node": "^11.1.15",
     "dotenv": "catalog:",
     "zod": "catalog:",
     "@snapshot-astro-react-integration/env": "workspace:*",
@@ -4662,10 +4662,10 @@ export const orpc = createTanstackQueryUtils(client)
     "zod": "catalog:",
     "@snapshot-astro-react-integration/env": "workspace:*",
     "@snapshot-astro-react-integration/db": "workspace:*",
-    "@orpc/server": "^1.16.7",
-    "@orpc/client": "^1.16.7",
-    "@orpc/openapi": "^1.16.7",
-    "@orpc/zod": "^1.16.7"
+    "@orpc/server": "^1.17.3",
+    "@orpc/client": "^1.17.3",
+    "@orpc/openapi": "^1.17.3",
+    "@orpc/zod": "^1.17.3"
   }
 }
 "
@@ -5056,8 +5056,8 @@ export default defineNuxtConfig({
     "@nuxt/content": "^3.17.0",
     "@nuxtjs/mdc": "^0.22.2",
     "nuxt": "4.4.8",
-    "vue": "^3.5.46",
-    "vue-router": "^5.5.3",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1",
     "dotenv": "catalog:",
     "zod": "catalog:",
     "@snapshot-nuxt-standalone/env": "workspace:*",
@@ -5069,11 +5069,11 @@ export default defineNuxtConfig({
     "@orpc/openapi": "catalog:",
     "@orpc/zod": "catalog:",
     "@tanstack/vue-query": "^5.108.4",
-    "@orpc/tanstack-query": "^1.16.7"
+    "@orpc/tanstack-query": "^1.17.3"
   },
   "devDependencies": {
     "tailwindcss": "^4.3.5",
-    "@iconify-json/lucide": "^1.2.161",
+    "@iconify-json/lucide": "^1.2.164",
     "typescript": "catalog:",
     "@snapshot-nuxt-standalone/config": "workspace:*",
     "@tanstack/vue-query-devtools": "^6.4.7"
@@ -5150,10 +5150,10 @@ export default defineNuxtConfig({
       "@types/bun": "^1.4.5",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@orpc/server": "^1.16.7",
-      "@orpc/client": "^1.16.7",
-      "@orpc/openapi": "^1.16.7",
-      "@orpc/zod": "^1.16.7"
+      "@orpc/server": "^1.17.3",
+      "@orpc/client": "^1.17.3",
+      "@orpc/openapi": "^1.17.3",
+      "@orpc/zod": "^1.17.3"
     }
   },
   "scripts": {
@@ -5519,7 +5519,7 @@ exports[`Template Snapshots Key File Content Snapshots key files: solid-start-v2
   "dependencies": {
     "@solidjs/meta": "^0.29.8",
     "@solidjs/router": "^0.16.2",
-    "@solidjs/start": "^2.2.3",
+    "@solidjs/start": "^2.2.4",
     "nitro": "^3.0.260610-beta",
     "solid-js": "^1.9.19",
     "@tailwindcss/vite": "^4.3.5",
@@ -5536,12 +5536,12 @@ exports[`Template Snapshots Key File Content Snapshots key files: solid-start-v2
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/zod": "catalog:",
-    "@orpc/tanstack-query": "^1.16.7",
+    "@orpc/tanstack-query": "^1.17.3",
     "@tanstack/solid-query": "^5.108.4",
     "better-auth": "catalog:"
   },
   "devDependencies": {
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-solid-start-v2-fullstack/config": "workspace:*",
     "@tanstack/solid-router-devtools": "1.167.0"
@@ -5795,10 +5795,10 @@ export default defineConfig({
       "@types/node": "^26.6.11",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@orpc/server": "^1.16.7",
-      "@orpc/client": "^1.16.7",
-      "@orpc/openapi": "^1.16.7",
-      "@orpc/zod": "^1.16.7",
+      "@orpc/server": "^1.17.3",
+      "@orpc/client": "^1.17.3",
+      "@orpc/openapi": "^1.17.3",
+      "@orpc/zod": "^1.17.3",
       "better-auth": "1.6.22"
     }
   },
@@ -6496,7 +6496,7 @@ app.listen(3000, () => {
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -6507,7 +6507,7 @@ app.listen(3000, () => {
     "@snapshot-express-node-trpc/env": "workspace:*",
     "@snapshot-express-node-trpc/api": "workspace:*",
     "@prisma/client": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -6520,10 +6520,10 @@ app.listen(3000, () => {
     "@types/node": "catalog:",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-express-node-trpc/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -6800,10 +6800,10 @@ export default defineConfig({
       "zod": "^4.6.7",
       "typescript": "^6.0.3",
       "@types/node": "^26.6.11",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "@types/express": "^5.0.6",
       "@prisma/client": "^7.10.1",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -7291,7 +7291,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -7303,7 +7303,7 @@ export default app;
     "@snapshot-hono-bun-orpc/api": "workspace:*",
     "@libsql/client": "catalog:",
     "libsql": "catalog:",
-    "@orpc/tanstack-query": "^1.16.7",
+    "@orpc/tanstack-query": "^1.17.3",
     "@orpc/client": "catalog:",
     "@orpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -7316,10 +7316,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-hono-bun-orpc/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -7593,12 +7593,12 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@orpc/server": "^1.16.7",
-      "@orpc/openapi": "^1.16.7",
-      "@orpc/zod": "^1.16.7",
+      "@orpc/server": "^1.17.3",
+      "@orpc/openapi": "^1.17.3",
+      "@orpc/zod": "^1.17.3",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@orpc/client": "^1.16.7"
+      "@orpc/client": "^1.17.3"
     }
   },
   "scripts": {
@@ -7970,7 +7970,7 @@ exports[`Template Snapshots Key File Content Snapshots key files: hono-openapi 1
     "@snapshot-hono-openapi/auth": "workspace:*",
     "@snapshot-hono-openapi/db": "workspace:*",
     "hono": "catalog:",
-    "@hono/zod-openapi": "^1.6.3",
+    "@hono/zod-openapi": "^1.6.4",
     "@scalar/hono-api-reference": "^0.11.16",
     "better-auth": "catalog:"
   },
@@ -8143,7 +8143,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -8167,10 +8167,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-hono-openapi/config": "workspace:*"
   }
@@ -9231,7 +9231,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -9256,10 +9256,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-hono-apollo-server/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -9592,7 +9592,7 @@ export default defineConfig({
     "@snapshot-hono-apollo-server/env": "workspace:*",
     "@snapshot-hono-apollo-server/auth": "workspace:*",
     "@snapshot-hono-apollo-server/db": "workspace:*",
-    "@apollo/server": "^5.5.2",
+    "@apollo/server": "^5.5.4",
     "graphql": "^16.11.0",
     "better-auth": "catalog:",
     "hono": "catalog:"
@@ -10335,7 +10335,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -10346,7 +10346,7 @@ export default app;
     "@snapshot-better-auth-full/env": "workspace:*",
     "@snapshot-better-auth-full/api": "workspace:*",
     "@snapshot-better-auth-full/auth": "workspace:*",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -10361,10 +10361,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-better-auth-full/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -10805,9 +10805,9 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "better-auth": "1.6.22",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -11420,7 +11420,7 @@ exports[`Template Snapshots Key File Content Snapshots key files: convex-clerk 1
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -11441,10 +11441,10 @@ exports[`Template Snapshots Key File Content Snapshots key files: convex-clerk 1
     "@types/node": "catalog:",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-convex-clerk/config": "workspace:*"
   }
@@ -11693,7 +11693,7 @@ export default defineConfig({
       "zod": "^4.6.7",
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
-      "convex": "^1.51.0",
+      "convex": "^1.51.1",
       "@types/node": "^26.6.11"
     }
   },
@@ -11975,7 +11975,7 @@ export default nextConfig;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.4.0",
     "next": "catalog:",
     "react": "19.2.8",
@@ -11989,7 +11989,7 @@ export default nextConfig;
     "libsql": "catalog:",
     "@trpc/server": "catalog:",
     "@trpc/client": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@tanstack/react-query": "^5.108.4",
     "@clerk/nextjs": "catalog:",
     "lucide-react": "^1.21.0"
@@ -12199,12 +12199,12 @@ export const trpc = createTRPCOptionsProxy<AppRouter>({
       "dotenv": "^17.4.2",
       "zod": "^4.6.7",
       "@types/bun": "^1.4.5",
-      "next": "^16.4.6",
+      "next": "^16.5.0",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@trpc/server": "^11.32.2",
-      "@trpc/client": "^11.32.2",
-      "@clerk/nextjs": "^7.10.10"
+      "@trpc/server": "^11.36.4",
+      "@trpc/client": "^11.36.4",
+      "@clerk/nextjs": "^7.12.0"
     }
   },
   "scripts": {
@@ -12593,7 +12593,7 @@ exports[`Template Snapshots Key File Content Snapshots key files: self-tanstack-
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.4.0",
@@ -12615,7 +12615,7 @@ exports[`Template Snapshots Key File Content Snapshots key files: self-tanstack-
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/zod": "catalog:",
-    "@orpc/tanstack-query": "^1.16.7",
+    "@orpc/tanstack-query": "^1.17.3",
     "@clerk/tanstack-react-start": "catalog:",
     "srvx": "^0.11.22",
     "lucide-react": "^1.21.0"
@@ -12627,9 +12627,9 @@ exports[`Template Snapshots Key File Content Snapshots key files: self-tanstack-
     "@testing-library/react": "^16.3.3",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^29.1.1",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "web-vitals": "^5.3.0",
     "typescript": "catalog:",
     "@snapshot-self-tanstack-start-clerk/config": "workspace:*"
@@ -12945,11 +12945,11 @@ export default defineConfig({
       "@types/bun": "^1.4.5",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@orpc/server": "^1.16.7",
-      "@orpc/client": "^1.16.7",
-      "@orpc/openapi": "^1.16.7",
-      "@orpc/zod": "^1.16.7",
-      "@clerk/tanstack-react-start": "^1.7.22"
+      "@orpc/server": "^1.17.3",
+      "@orpc/client": "^1.17.3",
+      "@orpc/openapi": "^1.17.3",
+      "@orpc/zod": "^1.17.3",
+      "@clerk/tanstack-react-start": "^1.7.26"
     }
   },
   "scripts": {
@@ -13436,7 +13436,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -13446,7 +13446,7 @@ export default app;
     "zod": "catalog:",
     "@snapshot-mongodb-mongoose/env": "workspace:*",
     "@snapshot-mongodb-mongoose/api": "workspace:*",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -13459,10 +13459,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-mongodb-mongoose/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -13740,8 +13740,8 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
-      "@trpc/client": "^11.32.2"
+      "@trpc/server": "^11.36.4",
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -13926,7 +13926,7 @@ export type AppRouter = typeof appRouter;
     "dotenv": "catalog:",
     "zod": "catalog:",
     "@snapshot-mongodb-mongoose/env": "workspace:*",
-    "mongoose": "^9.13.1"
+    "mongoose": "^9.13.2"
   }
 }
 "
@@ -14169,7 +14169,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -14180,7 +14180,7 @@ export default app;
     "@snapshot-postgres-prisma/env": "workspace:*",
     "@snapshot-postgres-prisma/api": "workspace:*",
     "@prisma/client": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -14193,10 +14193,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-postgres-prisma/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -14474,9 +14474,9 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "@prisma/client": "^7.10.1",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -14818,7 +14818,7 @@ exports[`Template Snapshots Key File Content Snapshots key files: algolia-search
     "hono": "catalog:",
     "@trpc/server": "catalog:",
     "@hono/trpc-server": "^0.4.2",
-    "algoliasearch": "^5.65.0"
+    "algoliasearch": "^5.65.1"
   },
   "devDependencies": {
     "typescript": "catalog:",
@@ -14929,7 +14929,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -14941,7 +14941,7 @@ export default app;
     "@snapshot-algolia-search-hono/api": "workspace:*",
     "@libsql/client": "catalog:",
     "libsql": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -14954,10 +14954,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-algolia-search-hono/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -15338,10 +15338,10 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -15853,7 +15853,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -15865,7 +15865,7 @@ export default app;
     "@snapshot-opensearch-search-hono/api": "workspace:*",
     "@libsql/client": "catalog:",
     "libsql": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -15878,10 +15878,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-opensearch-search-hono/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -16262,10 +16262,10 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -16697,7 +16697,7 @@ export default nextConfig;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.4.0",
     "next": "catalog:",
     "react": "19.2.8",
@@ -16711,7 +16711,7 @@ export default nextConfig;
     "libsql": "catalog:",
     "@trpc/server": "catalog:",
     "@trpc/client": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@tanstack/react-query": "^5.108.4",
     "lucide-react": "^1.21.0",
     "@keystatic/core": "^0.5.51",
@@ -16931,11 +16931,11 @@ export const trpc = createTRPCOptionsProxy<AppRouter>({
       "dotenv": "^17.4.2",
       "zod": "^4.6.7",
       "@types/bun": "^1.4.5",
-      "next": "^16.4.6",
+      "next": "^16.5.0",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@trpc/server": "^11.32.2",
-      "@trpc/client": "^11.32.2"
+      "@trpc/server": "^11.36.4",
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -17450,7 +17450,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -17462,7 +17462,7 @@ export default app;
     "@snapshot-i18n-paraglide-tanstack-router/api": "workspace:*",
     "@libsql/client": "catalog:",
     "libsql": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -17475,10 +17475,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-i18n-paraglide-tanstack-router/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4",
@@ -17870,10 +17870,10 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -18384,7 +18384,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -18396,7 +18396,7 @@ export default app;
     "@snapshot-ai-cli-root-tooling/api": "workspace:*",
     "@libsql/client": "catalog:",
     "libsql": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -18409,10 +18409,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-ai-cli-root-tooling/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -18793,10 +18793,10 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -19309,7 +19309,7 @@ export default app;
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -19321,7 +19321,7 @@ export default app;
     "@snapshot-nx-root-tooling/api": "workspace:*",
     "@libsql/client": "catalog:",
     "libsql": "catalog:",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@tanstack/react-query": "^5.108.4",
@@ -19334,10 +19334,10 @@ export default app;
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-nx-root-tooling/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.4"
@@ -19722,10 +19722,10 @@ export default defineConfig({
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
+      "@trpc/server": "^11.36.4",
       "@libsql/client": "^0.17.4",
       "libsql": "^0.5.29",
-      "@trpc/client": "^11.32.2"
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -20129,7 +20129,7 @@ exports[`Template Snapshots Key File Content Snapshots key files: frontend-only-
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "@tailwindcss/vite": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "@tanstack/react-router": "1.170.41",
@@ -20147,10 +20147,10 @@ exports[`Template Snapshots Key File Content Snapshots key files: frontend-only-
     "@types/node": "^26.6.11",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "typescript": "catalog:",
     "@snapshot-frontend-only-no-backend/config": "workspace:*"
   }
@@ -20792,7 +20792,7 @@ fontWeight: "bold",
     "zod": "catalog:",
     "@snapshot-native-react-native/env": "workspace:*",
     "@snapshot-native-react-native/api": "workspace:*",
-    "@trpc/tanstack-react-query": "^11.32.2",
+    "@trpc/tanstack-react-query": "^11.36.4",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:"
   },
@@ -20982,8 +20982,8 @@ export default app;
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@trpc/server": "^11.32.2",
-      "@trpc/client": "^11.32.2"
+      "@trpc/server": "^11.36.4",
+      "@trpc/client": "^11.36.4"
     }
   },
   "scripts": {
@@ -21554,7 +21554,7 @@ registerRootComponent(App);
     "zod": "catalog:",
     "@snapshot-native-mobile-integrations/env": "workspace:*",
     "@snapshot-native-mobile-integrations/api": "workspace:*",
-    "@orpc/tanstack-query": "^1.16.7",
+    "@orpc/tanstack-query": "^1.17.3",
     "@orpc/client": "catalog:"
   },
   "devDependencies": {
@@ -21790,10 +21790,10 @@ export default app;
       "typescript": "^6.0.3",
       "@types/bun": "^1.4.5",
       "hono": "^4.12.27",
-      "@orpc/server": "^1.16.7",
-      "@orpc/openapi": "^1.16.7",
-      "@orpc/zod": "^1.16.7",
-      "@orpc/client": "^1.16.7"
+      "@orpc/server": "^1.17.3",
+      "@orpc/openapi": "^1.17.3",
+      "@orpc/zod": "^1.17.3",
+      "@orpc/client": "^1.17.3"
     }
   },
   "scripts": {
