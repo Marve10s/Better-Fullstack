@@ -178,6 +178,15 @@ function getRecommendedMcpServers(config: ProjectConfig): McpServerDef[] {
     });
   }
 
+  if (config.database === "postgres") {
+    servers.push({
+      key: "floo",
+      label: "Floo",
+      name: "floo",
+      target: "https://api.getfloo.com/mcp",
+    });
+  }
+
   if (config.auth === "better-auth" || config.auth === "better-auth-organizations") {
     servers.push({
       key: "better-auth",
