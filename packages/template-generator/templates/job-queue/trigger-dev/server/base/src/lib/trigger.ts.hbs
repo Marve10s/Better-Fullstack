@@ -3,7 +3,7 @@ import type {
   sendEmailTask,
   sendNotificationTask,
   processDataTask,
-} from "../trigger/tasks";
+} from "../trigger/tasks{{#if (eq backend "adonisjs")}}.js{{/if}}";
 
 /**
  * Configure Trigger.dev SDK

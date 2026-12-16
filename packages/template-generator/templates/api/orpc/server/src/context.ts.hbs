@@ -287,7 +287,7 @@ export async function createContext(_opts?: CreateContextOptions) {
 }
 {{/if}}
 
-{{else if (eq backend 'adonisjs')}}
+{{else if (or (eq backend 'adonisjs') (and (eq backend 'nestjs') (isBetterAuth auth)))}}
 import type { IncomingHttpHeaders } from "node:http";
 {{#if (isBetterAuth auth)}}
 import { auth } from "@{{projectName}}/auth";
