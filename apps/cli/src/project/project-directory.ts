@@ -1,5 +1,8 @@
 import { isCancel, log, select, spinner } from "@clack/prompts";
 import fs from "fs-extra";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
 import pc from "picocolors";
 
@@ -9,6 +12,27 @@ import { exitCancelled, handleError } from "@/presentation/errors";
 import type { NavigableSelectOptions } from "@/prompts/core/navigable";
 
 type DirectoryConflictAction = "overwrite" | "merge" | "rename" | "cancel";
+
+export async function overwriteFingerprint(projectDir: string) {
+  const hash = createHash("sha256");
+  async function visit(target: string) {
+    const stat = await lstat(target, { bigint: true });
+    if (target === projectDir && !stat.isDirectory()) {
+      throw new Error("Overwrite requires a directory, not a link.");
+    }
+    hash.update(JSON.stringify(target));
+    hash.update(`:${stat.dev}:${stat.ino}:${stat.size}:${stat.ctimeNs}:${stat.mtimeNs};`);
+    if (stat.isFile()) {
+      for await (const chunk of createReadStream(target)) hash.update(chunk);
+    } else if (stat.isDirectory()) {
+      for (const entry of (await readdir(target)).sort()) {
+        await visit(path.join(target, entry));
+      }
+    }
+  }
+  await visit(projectDir);
+  return hash.digest("hex");
+}
 
 export async function handleDirectoryConflict(currentPathInput: string) {
   while (true) {

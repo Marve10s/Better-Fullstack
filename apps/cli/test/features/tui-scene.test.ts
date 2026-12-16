@@ -1,0 +1,82 @@
+import { expect, test } from "bun:test";
+
+import { TuiController } from "@/tui/controller";
+import { Scene } from "@/tui/scene";
+import { summarize } from "@/tui/summary";
+
+function render(controller: TuiController, scene = new Scene(false, 0), now = 2000) {
+  scene.render({
+    controller,
+    summary: summarize(controller),
+    width: 60,
+    height: 16,
+    iconMode: "plain",
+    now,
+  });
+  return String.fromCodePoint(...scene.canvas.chars);
+}
+
+test("numeric shortcuts select only visible rows, including on later pages", async () => {
+  const controller = new TuiController();
+  const scene = new Scene(true, 0);
+  const selected = controller.select(
+    {
+      message: "Select framework",
+      options: Array.from({ length: 50 }, (_, index) => ({
+        label: `Choice ${index}`,
+        value: index,
+      })),
+    },
+    { canGoBack: false },
+  );
+  render(controller, scene);
+  controller.handleKey({ name: "1", sequence: "1" });
+  expect(controller.prompt).toBeDefined();
+  for (let i = 0; i < 45; i++) controller.handleKey({ name: "down" });
+  const screen = render(controller, scene, 4000);
+  const first = controller.window.start;
+  expect(first).toBeGreaterThan(0);
+  expect(screen).toContain(`Choice ${first}`);
+  controller.handleKey({ name: "1", sequence: "1" });
+  expect(await selected).toBe(first);
+});
+
+test("a full progress log keeps the active step above the bar", () => {
+  const controller = new TuiController();
+  controller.launch("Starting");
+  for (let i = 0; i < 18; i++) controller.addNotice(`✓ Step ${i}`);
+  controller.addNotice("◐ Running cargo build...");
+  const screen = render(controller);
+  expect(screen).toContain("Running cargo build");
+  expect(screen).toContain("░");
+});
+
+test("a compact landing card directs the user to omitted instructions", async () => {
+  const controller = new TuiController();
+  const done = controller.land({
+    projectName: "example",
+    stack: ["rust"],
+    nextSteps: ["cd example", "prepare .env", "cargo build", "cargo run"],
+    command: "bun create better-fullstack",
+    tree: [],
+    elapsedMs: 100,
+    failures: [],
+  });
+  expect(render(controller)).toContain("more steps in the full log");
+  controller.handleKey({ name: "return" });
+  await done;
+});
+
+test("review shows all warnings before accepting launch", async () => {
+  const controller = new TuiController();
+  const warnings = Array.from({ length: 16 }, (_, index) => `Skipped feature ${index}`);
+  const reviewed = controller.review({ lines: ["Project: demo"], command: "demo", warnings });
+  const scene = new Scene(true, 0);
+  expect(render(controller, scene)).toContain("Skipped feature 0");
+  controller.handleKey({ name: "return" });
+  expect(controller.phase.kind).toBe("review");
+  for (let i = 0; i < 16; i++) controller.handleKey({ name: "down" });
+  expect(render(controller, scene)).toContain("Skipped feature 15");
+  controller.handleKey({ name: "return" });
+  await reviewed;
+});

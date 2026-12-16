@@ -9,7 +9,7 @@ import type { ProjectConfig } from "@/types";
 import { displayConfig } from "@/config/display-config";
 import { generateReproducibleCommand } from "@/lifecycle/generate-reproducible-command";
 import { setOutputCaptured, setPromptDriver } from "@/presentation/context";
-import { exitCancelled } from "@/presentation/errors";
+import { exitCancelled, UserCancelledError } from "@/presentation/errors";
 import { isCancel, isGoBack, navigableConfirm } from "@/prompts/core/navigable";
 import { mountTui, type TuiApp } from "@/tui/app";
 import { TuiController } from "@/tui/controller";
@@ -34,9 +34,10 @@ export type BetaTuiLanding = {
 };
 
 export type BetaTuiSession = {
-  review(config: ProjectConfig): Promise<void>;
+  review(config: ProjectConfig, warnings: string[]): Promise<void>;
   hostsScaffold(config: ProjectConfig, options: { manualDb?: boolean; dryRun?: boolean }): boolean;
   launch(config: ProjectConfig): void;
+  onScaffoldCheckpoint(stage: "before-write" | "committed"): void;
   land(landing: BetaTuiLanding): Promise<void>;
   close(): Promise<void>;
 };
@@ -205,9 +206,10 @@ export async function startBetaTui(
   let hosting = false;
   let launchedAt = 0;
   const session: BetaTuiSession = {
-    review: (config) =>
+    review: (config, warnings) =>
       controller.review({
-        lines: stripVTControlCharacters(displayConfig(config))
+        warnings,
+        lines: stripVTControlCharacters(displayConfig(config, { expandStackParts: true }))
           .split("\n")
           .filter((line) => {
             const value = line.slice(line.indexOf(":") + 1).trim();
@@ -224,6 +226,11 @@ export async function startBetaTui(
       launchedAt = Date.now();
       controller.launch(`scaffolding ${config.projectName}`);
     },
+    onScaffoldCheckpoint(stage) {
+      if (!hosting) return;
+      if (controller.cancelled) throw new UserCancelledError();
+      if (stage === "committed") controller.onAbort = () => void session.close();
+    },
     async land({ config, elapsedMs, reproducibleCommand, setupFailures }) {
       if (!hosting || closed) return;
       const warpLeft = launchedAt + MIN_WARP_MS - Date.now();
@@ -231,8 +238,12 @@ export async function startBetaTui(
       if (closed) return;
       const stack = [
         config.ecosystem,
-        ...constellationNodes(controller.decisions).map((node) => node.label),
+        ...constellationNodes(controller.decisions, config.frontend).map((node) => node.label),
       ];
+      if (process.stdin.isTTY) {
+        process.stdin.setRawMode(true);
+        process.stdin.resume();
+      }
       return controller.land({
         projectName: config.projectName,
         stack: [...new Set(stack)].slice(0, 12),
@@ -255,6 +266,5 @@ export async function startBetaTui(
       return closed;
     },
   };
-  controller.onAbort = () => void session.close();
   return session;
 }

@@ -7,6 +7,7 @@ export async function getVersionChannelChoice(versionChannel?: VersionChannel) {
   if (versionChannel !== undefined) return versionChannel;
 
   const response = await navigableSelect<VersionChannel>({
+    stepKey: "versionChannel",
     message: "Choose dependency version channel",
     options: [
       {

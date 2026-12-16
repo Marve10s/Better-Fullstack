@@ -113,7 +113,7 @@ function runWithDriver<T>(
   ctxSetLastPromptShownUI(true);
   const step = getPromptStep();
   return ask(driver, {
-    canGoBack: !ctxIsFirstPrompt(),
+    canGoBack: step !== undefined && !ctxIsFirstPrompt(),
     stepKey: step?.key ?? fallbackKey,
     results: step?.results,
   });

@@ -50,6 +50,7 @@ export type TuiDecision = {
 };
 
 export type TuiReview = {
+  warnings: string[];
   lines: string[];
   command: string;
 };
@@ -134,6 +135,7 @@ export class TuiController implements PromptDriver {
   decisions: TuiDecision[] = [];
   results: Readonly<Record<string, unknown>> = {};
   reviewRows = 1;
+  warningRows = 0;
   notices: string[] = [];
   progress: ProgressLine[] = [];
   window: TuiWindow = { start: 0, count: 9, columnStep: 0 };
@@ -258,11 +260,13 @@ export class TuiController implements PromptDriver {
     const pending = this.pending;
     this.pending = undefined;
     if (this.phase.kind === "landed") return pending?.resolve(undefined);
-    const launching = this.phase.kind === "launch";
     this.cancelled = true;
+    if (this.phase.kind === "launch") {
+      this.onAbort?.();
+      return this.changed();
+    }
     this.phase = { kind: "idle" };
     pending?.reject(new UserCancelledError("Operation cancelled"));
-    if (launching) this.onAbort?.();
   }
 
   handleKey(key: TuiKey): void {
@@ -349,10 +353,14 @@ export class TuiController implements PromptDriver {
     if (this.phase.kind !== "review") return;
     if (key.name === "up" || key.name === "down" || key.name === "k" || key.name === "j") {
       const step = key.name === "up" || key.name === "k" ? -1 : 1;
-      const last = Math.max(0, this.phase.review.lines.length - this.reviewRows);
+      const last = Math.max(0, this.phase.review.lines.length + this.warningRows - this.reviewRows);
       this.phase.offset = Math.min(last, Math.max(0, this.phase.offset + step));
       this.changed();
     } else if (key.name === "return") {
+      if (this.phase.offset + this.reviewRows < this.warningRows) {
+        this.phase.offset = Math.min(this.phase.offset + this.reviewRows, this.warningRows - this.reviewRows);
+        return this.changed();
+      }
       const pending = this.pending;
       this.pending = undefined;
       this.phase = { kind: "idle" };

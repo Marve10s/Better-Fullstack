@@ -34,7 +34,10 @@ function getGraphDisplayValue(config: Partial<ProjectConfig>, role: string): str
   return `${part.ecosystem}:${part.toolId}`;
 }
 
-export function displayConfig(config: Partial<ProjectConfig>) {
+export function displayConfig(
+  config: Partial<ProjectConfig>,
+  options: { expandStackParts?: boolean } = {},
+) {
   const configDisplay: string[] = [];
 
   if (config.projectName) {
@@ -444,7 +447,9 @@ export function displayConfig(config: Partial<ProjectConfig>) {
     const stackParts = config.stackParts
       .filter((part) => part.source !== "provided" && part.toolId !== "none")
       .map((part) => formatStackPartSpec(part, config.stackParts ?? []));
-    if (stackParts.length > 0) {
+    if (options.expandStackParts) {
+      for (const part of stackParts) configDisplay.push(`${pc.blue("Stack Part:")} ${part}`);
+    } else if (stackParts.length > 0) {
       configDisplay.push(`${pc.blue("Stack Parts:")} ${stackParts.join(", ")}`);
     }
   }

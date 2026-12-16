@@ -54,6 +54,13 @@ describe("chapterProgress", () => {
 });
 
 describe("landing card next steps", () => {
+  test("includes the Elixir recovery command after a failed install", () => {
+    expect(extractNextSteps("Next steps:\n1. cd example\n2. mix deps.get")).toEqual([
+      "cd example",
+      "mix deps.get",
+    ]);
+  });
+
   test("keeps the dev server address that follows the run commands", () => {
     const steps = [
       "1. cd acme-shop",

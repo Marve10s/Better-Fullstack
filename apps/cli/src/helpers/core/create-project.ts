@@ -32,14 +32,18 @@ import {
 } from "@/lifecycle/scaffold-manifest";
 import { formatProject } from "@/platform/file-formatter";
 import { childStderr, isSilent } from "@/presentation/context";
+import { UserCancelledError } from "@/presentation/errors";
+import { overwriteFingerprint } from "@/project/project-directory";
 import { ProjectCreationError, type CreationStage } from "@/telemetry/creation-failure";
 import { getStandaloneBackendEcosystem, isToolingOverlayOnly, type ProjectConfig } from "@/types";
 
 export interface CreateProjectOptions {
   clearExistingDirectory?: boolean;
+  reviewedOverwrite?: string;
   manualDb?: boolean;
   yolo?: boolean;
   allowExistingDirectory?: boolean;
+  onScaffoldCheckpoint?: (stage: "before-write" | "committed") => void;
 }
 
 export async function createProject(options: ProjectConfig, cliInput: CreateProjectOptions = {}) {
@@ -88,6 +92,14 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
     }
 
     failureStage = "file_write";
+    if (
+      cliInput.clearExistingDirectory &&
+      cliInput.reviewedOverwrite !== undefined &&
+      (await overwriteFingerprint(projectDir)) !== cliInput.reviewedOverwrite
+    ) {
+      throw new Error("The destination changed since overwrite was selected. Review it and retry.");
+    }
+    cliInput.onScaffoldCheckpoint?.("before-write");
     if (cliInput.clearExistingDirectory) await fs.emptyDir(projectDir);
     await writeTreeToFilesystem(result.tree, projectDir);
     failureStage = "project_configuration";
@@ -126,6 +138,7 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       throw new Error("Failed to record the versioned scaffold manifest");
     }
 
+    cliInput.onScaffoldCheckpoint?.("committed");
     if (!isSilent()) log.success("Project template successfully scaffolded!");
 
     failureStage = "git_initialization";
@@ -273,7 +286,11 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       }),
     };
   } catch (error) {
-    await rollbackPartialProject(projectDir, dirHadContentBefore);
+    await rollbackPartialProject(
+      projectDir,
+      dirHadContentBefore || cliInput.reviewedOverwrite !== undefined,
+    );
+    if (error instanceof UserCancelledError) throw error;
     if (error instanceof Error) {
       if (!isSilent()) console.error(error.stack);
       throw new ProjectCreationError(

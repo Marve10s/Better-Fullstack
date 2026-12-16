@@ -248,10 +248,12 @@ export class Scene {
 
     this.syncNodes(summary.nodes, layout, now);
     if (phase.kind === "review") {
-      this.drawChrome(input, layout, "REVIEW", "everything in place", chapterAge);
-      this.drawReview(input, layout, chapterAge);
+      const subtitle = phase.review.warnings.length ? "review warnings before launch" : "everything in place";
+      this.drawChrome(input, layout, "REVIEW", subtitle, chapterAge);
+      this.drawReview(input, layout);
       this.drawConstellation(input, layout, now, { pulse: true, hidden: !layout.showHub });
-      this.drawFooter(layout, "⏎ launch   ↑↓ scroll   esc cancel");
+      const moreWarnings = phase.offset + controller.reviewRows < controller.warningRows;
+      this.drawFooter(layout, `⏎ ${moreWarnings ? "more warnings" : "launch"}   ↑↓ scroll   esc cancel`);
       return;
     }
     if (!prompt) {
@@ -624,7 +626,7 @@ export class Scene {
     const listTop = grid.descriptions ? layout.top : layout.top + 1;
     controller.window = {
       start,
-      count: Math.min(9, visible),
+      count: 0,
       columnStep: grid.columns > 1 ? grid.rows : 0,
     };
     const glyphOffset = multi ? 4 : 2;
@@ -632,6 +634,7 @@ export class Scene {
 
     prompt.options.slice(start, start + visible).forEach((option, offset) => {
       if (this.motion && age < 420 + offset * 45) return;
+      controller.window.count = Math.min(9, offset + 1);
       const index = start + offset;
       const x = 3 + Math.floor(offset / grid.rows) * grid.cellWidth;
       const y = listTop + (offset % grid.rows) * (grid.itemHeight + grid.gap);
@@ -734,23 +737,27 @@ export class Scene {
     this.images.push({ icon, x, y: 1, width: 8, height: 4 });
   }
 
-  private drawReview(input: SceneFrame, layout: Layout, age: number): void {
+  private drawReview(input: SceneFrame, layout: Layout): void {
     const { controller } = input;
     const phase = controller.phase;
     if (phase.kind !== "review") return;
     const k = this.colors;
     const rows = Math.max(1, layout.footer - 2 - layout.top);
     controller.reviewRows = rows;
-    const lines = phase.review.lines
-      .filter((line) => line.trim())
-      .slice(phase.offset, phase.offset + rows);
+    const warnings = phase.review.warnings.flatMap((text) => wrap(text, layout.leftWidth - 6));
+    controller.warningRows = warnings.length;
+    phase.offset = Math.min(phase.offset, Math.max(0, warnings.length + phase.review.lines.length - rows));
+    const lines = [...warnings, ...phase.review.lines].slice(phase.offset, phase.offset + rows);
     const keyWidth = Math.min(
       22,
       Math.max(...lines.map((line) => (line.includes(":") ? line.indexOf(":") : 0)), 8) + 2,
     );
     lines.forEach((line, index) => {
-      if (this.motion && age < 400 + index * 60) return;
       const y = layout.top + index;
+      if (phase.offset + index < warnings.length) {
+        this.canvas.text(3, y, `▲ ${line}`, k.amber);
+        return;
+      }
       const split = line.indexOf(":");
       const key = split > 0 ? line.slice(0, split).trim().toLowerCase() : "";
       const value = split > 0 ? line.slice(split + 1).trim() : line.trim();
@@ -1079,7 +1086,11 @@ export class Scene {
       `launch · ${summary.projectName}`,
       pack(BG),
     );
-    const rows = this.progressRows(controller.progress, boxHeight - 3);
+    const active = controller.progress.at(-1);
+    const showBar =
+      active?.state === "active" &&
+      /install|sync|build|restore|tidy|deps|compile/i.test(active.text);
+    const rows = this.progressRows(controller.progress, boxHeight - (showBar ? 4 : 3));
     const spin = SPINNER[Math.floor(now / 110) % 4] ?? "◐";
     rows.forEach((line, index) => {
       const y = boxTop + 2 + index;
@@ -1109,11 +1120,7 @@ export class Scene {
         line.state === "active" ? k.ink : k.mute,
       );
     });
-    const active = controller.progress.at(-1);
-    if (
-      active?.state === "active" &&
-      /install|sync|build|restore|tidy|deps|compile/i.test(active.text)
-    ) {
+    if (showBar) {
       const barWidth = Math.min(24, boxWidth - 12);
       const y = boxTop + boxHeight - 2;
       const head = this.motion ? Math.floor(now / 60) % (barWidth + 6) : barWidth;
@@ -1125,7 +1132,12 @@ export class Scene {
       }
       this.canvas.text(7, y, bar, k.acc);
     }
-    this.drawFooter(layout, "scaffolding… the full log prints when the TUI closes");
+    this.drawFooter(
+      layout,
+      controller.cancelled
+        ? "cancelling… waiting for file writes to finish"
+        : "scaffolding… the full log prints when the TUI closes",
+    );
   }
 
   private drawLanded(
@@ -1165,14 +1177,16 @@ export class Scene {
       },
     ];
     const stepRoom = Math.max(2, rows - head.length - tail.length - 5);
+    const shownSteps =
+      landing.nextSteps.length > stepRoom
+        ? [...landing.nextSteps.slice(0, stepRoom - 1), "… more steps in the full log"]
+        : landing.nextSteps;
     const steps: CardLine[] =
-      landing.nextSteps.length > 0
+      shownSteps.length > 0
         ? [
             { text: "", color: k.dim },
             { text: "next steps", color: k.mute },
-            ...landing.nextSteps
-              .slice(0, stepRoom)
-              .map((step) => ({ text: `  ${step}`, color: k.ink })),
+            ...shownSteps.map((step) => ({ text: `  ${step}`, color: k.ink })),
           ]
         : [];
     const commandRoom = Math.max(1, rows - head.length - tail.length - steps.length - 2);

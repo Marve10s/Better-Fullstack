@@ -143,6 +143,19 @@ describe("beta TUI config equivalence", () => {
     });
   }
 
+  test("backspace at the standalone frontend picker keeps the wizard open", async () => {
+    const { selectFrontendEcosystem } = await import("@/prompts/ecosystems/multi-ecosystem-composer");
+    const { TuiController } = await import("@/tui/controller");
+    await runWithContextAsync({ silent: true }, async () => {
+      const controller = new TuiController();
+      setPromptDriver(controller);
+      const selected = selectFrontendEcosystem();
+      controller.handleKey({ name: "backspace" });
+      controller.handleKey({ name: "return" });
+      expect(await selected).toBe("typescript");
+    });
+  });
+
   test("multi-ecosystem choices appear without a single-stack command", async () => {
     const { summarize } = await import("@/tui/summary");
     const stack = {
@@ -158,6 +171,39 @@ describe("beta TUI config equivalence", () => {
     expect(labels).toEqual(expect.arrayContaining(["next", "go"]));
     expect(labels).not.toContain("core");
     expect(summary.command).toBe("");
+    const { displayConfig } = await import("@/config/display-config");
+    const lines = displayConfig(config, { expandStackParts: true }).split("\n");
+    const frontend = lines.findIndex((line) => line.includes("frontend:typescript:next"));
+    const backend = lines.findIndex((line) => line.includes("backend:go:"));
+    expect(frontend).toBeGreaterThanOrEqual(0);
+    expect(backend).toBeGreaterThan(frontend);
+  });
+
+  test("the live summary keeps both accepted frontends", async () => {
+    const { summarize } = await import("@/tui/summary");
+    const { controller, config } = await gatherWithTui({
+      ...STACKS["TypeScript, full scope"],
+      "Select project type": ["web", "native"],
+      "Choose native": "native-bare",
+    });
+    expect(config.frontend).toEqual(["next", "native-bare"]);
+    expect(summarize(controller).nodes.map((node) => node.label)).toEqual(
+      expect.arrayContaining(["next", "native-bare"]),
+    );
+  });
+
+  test("the live command reflects the standalone version choice", async () => {
+    const { TuiController } = await import("@/tui/controller");
+    const { summarize } = await import("@/tui/summary");
+    const { getVersionChannelChoice } = await import("@/prompts/project/version-channel");
+    await runWithContextAsync({}, async () => {
+      const controller = new TuiController();
+      setPromptDriver(controller);
+      const channel = getVersionChannelChoice();
+      controller.handleKey({ name: "3", sequence: "3" });
+      expect(await channel).toBe("beta");
+      expect(summarize(controller).command).toContain("--version-channel beta");
+    });
   });
 
   test("quick-pick number keys produce the same config as arrow keys", async () => {

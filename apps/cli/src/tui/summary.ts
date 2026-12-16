@@ -98,13 +98,22 @@ function nodeLabel(value: unknown): string | undefined {
   return picked.length === 1 ? picked[0] : `${picked[0]} +${picked.length - 1}`;
 }
 
-export function constellationNodes(decisions: TuiDecision[]): ConstellationNode[] {
+export function constellationNodes(
+  decisions: TuiDecision[],
+  frontends?: unknown,
+): ConstellationNode[] {
   const latestByKey = new Map<string, TuiDecision>();
   let composing = false;
   for (const decision of decisions) {
     if (decision.stepKey === "compositionMode") composing = decision.value === "multi";
     const key = decision.stepKey ?? (composing ? decision.message : undefined);
     if (!key || HIDDEN_NODE_KEYS.has(key)) continue;
+    if (key === "frontend" && Array.isArray(frontends)) {
+      for (const value of frontends) {
+        if (typeof value === "string") latestByKey.set(`frontend:${value}`, { ...decision, value });
+      }
+      continue;
+    }
     latestByKey.delete(key);
     latestByKey.set(key, decision);
   }
@@ -138,6 +147,10 @@ export function decidedConfig(
     else if (key === "shadcnOptions" && typeof value === "object" && value !== null) {
       Object.assign(config, value);
     } else if (key in DEFAULT_CONFIG) config[key] = value;
+  }
+  const channel = latest(decisions, "versionChannel")?.value;
+  if (channel === "stable" || channel === "latest" || channel === "beta") {
+    config.versionChannel = channel;
   }
   const name = latest(decisions, "projectName")?.value ?? initialProjectName;
   if (typeof name === "string" && name) {
@@ -241,6 +254,6 @@ export function summarize(controller: TuiController): TuiSummary {
         }
       : compatibilityLines(controller, decided, ecosystem)),
     command: phase.kind === "review" ? phase.review.command : composing ? "" : liveCommand(decided),
-    nodes: constellationNodes(decisions),
+    nodes: constellationNodes(decisions, results.frontend),
   };
 }

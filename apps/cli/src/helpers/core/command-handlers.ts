@@ -42,7 +42,11 @@ import {
   assertGeneratedVerificationComplete,
   runGeneratedChecks,
 } from "@/project/generated-checks";
-import { handleDirectoryConflict, setupProjectDirectory } from "@/project/project-directory";
+import {
+  handleDirectoryConflict,
+  overwriteFingerprint,
+  setupProjectDirectory,
+} from "@/project/project-directory";
 import { addToHistory } from "@/project/project-history";
 import { gatherConfig } from "@/prompts/core/config-prompts";
 import { isCancel, isGoBack, navigableSelect } from "@/prompts/core/navigable";
@@ -596,6 +600,7 @@ export async function createProjectHandler(
       let finalResolvedPath: string;
       let finalBaseName: string;
       let shouldClearDirectory = false;
+      let reviewedOverwrite: string | undefined;
 
       if (input.dryRun) {
         finalBaseName = path.basename(currentPathInput);
@@ -823,6 +828,9 @@ export async function createProjectHandler(
         finalResolvedPath = setupResult.finalResolvedPath;
         finalBaseName = setupResult.finalBaseName;
         currentPathInput = finalPathInput;
+        if (betaTui && shouldClearDirectory) {
+          reviewedOverwrite = await overwriteFingerprint(finalResolvedPath);
+        }
       }
 
       failureStage = "configuration";
@@ -968,7 +976,14 @@ export async function createProjectHandler(
       }
 
       if (betaTui) {
-        await betaTui.review(config);
+        const warnings = preflight.warnings.map((warning) => {
+          const value = Array.isArray(warning.selectedValue)
+            ? warning.selectedValue.join(", ")
+            : warning.selectedValue;
+          return `No template for ${warning.featureDisplayName} (${value}). ${warning.reason}`;
+        });
+        if (shouldClearDirectory) warnings.unshift(`Overwrite all files in ${config.projectDir}`);
+        await betaTui.review(config, warnings);
         if (
           betaTui.hostsScaffold(config, {
             manualDb: cliInput.manualDb ?? input.manualDb,
@@ -1071,7 +1086,9 @@ export async function createProjectHandler(
 
       failureStage = "directory_preparation";
       const createResult = await createProject(config, {
+        onScaffoldCheckpoint: betaTui?.onScaffoldCheckpoint,
         clearExistingDirectory: shouldClearDirectory,
+        reviewedOverwrite,
         manualDb: cliInput.manualDb ?? input.manualDb,
         yolo: cliInput.yolo,
       });

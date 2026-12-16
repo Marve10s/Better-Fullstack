@@ -57,7 +57,7 @@ export function extractNextSteps(output: string): string[] {
       .replace(/[│╮╯]+\s*$/, "")
       .trim(),
   );
-  const start = lines.findIndex((line) => /^next steps$/i.test(line));
+  const start = lines.findIndex((line) => /^next steps:?$/i.test(line));
   if (start === -1) return [];
   const steps: string[] = [];
   for (const line of lines.slice(start + 1)) {
