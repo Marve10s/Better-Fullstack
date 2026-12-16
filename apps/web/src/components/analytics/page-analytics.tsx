@@ -1,11 +1,20 @@
 import { useRouterState } from "@tanstack/react-router";
+import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
 import { useEffect } from "react";
 
 import { createEngagementClock, scrollPosition } from "@/lib/analytics/page-engagement";
-import { setTelemetryPageContext, trackProductEvent } from "@/lib/analytics/product-analytics";
+import {
+  isBrowserTelemetryEnabled,
+  setTelemetryPageContext,
+  trackProductEvent,
+} from "@/lib/analytics/product-analytics";
 import { telemetryPage } from "@/lib/analytics/telemetry-pages";
 
-export function PageAnalytics() {
+function beforeSendAnalytics(event: BeforeSendEvent) {
+  return isBrowserTelemetryEnabled() ? event : null;
+}
+
+export default function PageAnalytics() {
   const { page, pathname } = useRouterState({
     select: (state) => {
       const match = state.matches.at(-1);
@@ -106,5 +115,5 @@ export function PageAnalytics() {
       window.removeEventListener("resize", onScroll);
     };
   }, [page, pathname]);
-  return null;
+  return <Analytics beforeSend={beforeSendAnalytics} />;
 }
