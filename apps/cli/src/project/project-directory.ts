@@ -44,39 +44,38 @@ export async function beginReviewedOverwrite(projectDir: string) {
       await fs.rename(path.join(projectDir, entry), path.join(destination, entry));
     }
   }
-  async function restore() {
-    for (const entry of await readdir(backup)) {
-      await fs.move(path.join(backup, entry), path.join(projectDir, entry), { overwrite: false });
-    }
-    await fs.rmdir(backup);
-  }
-  try {
-    await moveEntries(backup, await readdir(projectDir));
-  } catch (error) {
-    await restore();
-    throw error;
-  }
-  return {
-    async rollback() {
+  async function restore(savePartial: boolean) {
+    try {
       const current = await lstat(projectDir);
       if (current.dev !== original.dev || current.ino !== original.ino) {
-        throw new Error(`The destination was replaced. Original files are in ${backup}.`);
+        throw new Error("The destination was replaced.");
       }
-      const entries = await readdir(projectDir);
-      try {
+      if (savePartial) {
+        const entries = await readdir(projectDir);
         if (entries.length) {
           const recovery = await fs.mkdtemp(path.join(parent, ".bfs-partial-"));
           log.warn(`Saving files created during setup in ${recovery}.`);
           await moveEntries(recovery, entries);
         }
-        await restore();
-      } catch (cause) {
-        throw new Error(
-          `Could not finish restoring the project. Check ${backup} for original files.`,
-          { cause },
-        );
       }
-    },
+      for (const entry of await readdir(backup)) {
+        await fs.move(path.join(backup, entry), path.join(projectDir, entry), { overwrite: false });
+      }
+      await fs.rmdir(backup);
+    } catch (cause) {
+      const message = `Could not finish restoring the project. Check ${backup} for original files.`;
+      log.error(message);
+      throw new Error(message, { cause });
+    }
+  }
+  try {
+    await moveEntries(backup, await readdir(projectDir));
+  } catch (error) {
+    await restore(false);
+    throw error;
+  }
+  return {
+    rollback: () => restore(true),
     async commit() {
       try {
         await fs.remove(backup);

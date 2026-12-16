@@ -295,8 +295,15 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       }),
     };
   } catch (error) {
-    if (overwrite) await overwrite.rollback();
-    else if (cliInput.reviewedOverwrite === undefined) {
+    if (overwrite) {
+      try {
+        await overwrite.rollback();
+      } catch (restoreError) {
+        throw new AggregateError([error, restoreError], "Project creation and rollback failed.", {
+          cause: restoreError,
+        });
+      }
+    } else if (cliInput.reviewedOverwrite === undefined) {
       await rollbackPartialProject(projectDir, dirHadContentBefore);
     }
     if (error instanceof UserCancelledError) throw error;
