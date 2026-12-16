@@ -80,3 +80,17 @@ test("review shows all warnings before accepting launch", async () => {
   controller.handleKey({ name: "return" });
   await reviewed;
 });
+
+test("review scrolls to the suffix of a long stack part", async () => {
+  const controller = new TuiController();
+  const reviewed = controller.review({
+    lines: [`Stack Part: backend:go:gin@${"nested/".repeat(16)}payments`],
+    command: "demo",
+    warnings: [],
+  });
+  render(controller);
+  for (let i = 0; i < 12; i++) controller.handleKey({ name: "down" });
+  expect(render(controller)).toContain("payments");
+  controller.handleKey({ name: "return" });
+  await reviewed;
+});

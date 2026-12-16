@@ -8,10 +8,11 @@ import pc from "picocolors";
 import type { ProjectConfig } from "@/types";
 
 import { getPackageExecutionArgs } from "@/platform/package-runner";
+import { getPromptDriver } from "@/presentation/context";
 
 export async function setupStarlight(config: ProjectConfig) {
   const { packageManager, projectDir } = config;
-  const s = spinner();
+  const s = spinner(getPromptDriver() ? { accessible: true } : undefined);
 
   try {
     s.start("Setting up Starlight docs...");

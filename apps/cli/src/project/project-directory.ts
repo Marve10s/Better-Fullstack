@@ -34,6 +34,44 @@ export async function overwriteFingerprint(projectDir: string) {
   return hash.digest("hex");
 }
 
+export async function beginReviewedOverwrite(projectDir: string) {
+  const parent = path.dirname(projectDir);
+  if (parent === projectDir) throw new Error("Cannot overwrite a filesystem root.");
+  const original = await lstat(projectDir);
+  const backup = await fs.mkdtemp(path.join(parent, ".bfs-overwrite-"));
+  async function restore() {
+    for (const entry of await readdir(backup)) {
+      await fs.move(path.join(backup, entry), path.join(projectDir, entry), { overwrite: false });
+    }
+    await fs.rmdir(backup);
+  }
+  try {
+    for (const entry of await readdir(projectDir)) {
+      await fs.rename(path.join(projectDir, entry), path.join(backup, entry));
+    }
+  } catch (error) {
+    await restore();
+    throw error;
+  }
+  return {
+    async rollback() {
+      const current = await lstat(projectDir);
+      if (current.dev !== original.dev || current.ino !== original.ino) {
+        throw new Error(`The destination was replaced. Original files are in ${backup}.`);
+      }
+      await fs.emptyDir(projectDir);
+      await restore();
+    },
+    async commit() {
+      try {
+        await fs.remove(backup);
+      } catch {
+        log.warn(`Could not remove the previous project at ${backup}.`);
+      }
+    },
+  };
+}
+
 export async function handleDirectoryConflict(currentPathInput: string) {
   while (true) {
     const resolvedPath = path.resolve(process.cwd(), currentPathInput);

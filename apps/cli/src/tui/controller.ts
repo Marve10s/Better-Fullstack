@@ -136,6 +136,7 @@ export class TuiController implements PromptDriver {
   results: Readonly<Record<string, unknown>> = {};
   reviewRows = 1;
   warningRows = 0;
+  reviewLineCount = 0;
   notices: string[] = [];
   progress: ProgressLine[] = [];
   window: TuiWindow = { start: 0, count: 9, columnStep: 0 };
@@ -353,7 +354,7 @@ export class TuiController implements PromptDriver {
     if (this.phase.kind !== "review") return;
     if (key.name === "up" || key.name === "down" || key.name === "k" || key.name === "j") {
       const step = key.name === "up" || key.name === "k" ? -1 : 1;
-      const last = Math.max(0, this.phase.review.lines.length + this.warningRows - this.reviewRows);
+      const last = Math.max(0, this.reviewLineCount - this.reviewRows);
       this.phase.offset = Math.min(last, Math.max(0, this.phase.offset + step));
       this.changed();
     } else if (key.name === "return") {

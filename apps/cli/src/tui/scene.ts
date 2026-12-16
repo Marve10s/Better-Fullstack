@@ -746,26 +746,35 @@ export class Scene {
     controller.reviewRows = rows;
     const warnings = phase.review.warnings.flatMap((text) => wrap(text, layout.leftWidth - 6));
     controller.warningRows = warnings.length;
-    phase.offset = Math.min(phase.offset, Math.max(0, warnings.length + phase.review.lines.length - rows));
-    const lines = [...warnings, ...phase.review.lines].slice(phase.offset, phase.offset + rows);
-    const keyWidth = Math.min(
-      22,
-      Math.max(...lines.map((line) => (line.includes(":") ? line.indexOf(":") : 0)), 8) + 2,
-    );
-    lines.forEach((line, index) => {
-      const y = layout.top + index;
-      if (phase.offset + index < warnings.length) {
-        this.canvas.text(3, y, `▲ ${line}`, k.amber);
-        return;
-      }
+    const fields = phase.review.lines.map((line) => {
       const split = line.indexOf(":");
-      const key = split > 0 ? line.slice(0, split).trim().toLowerCase() : "";
-      const value = split > 0 ? line.slice(split + 1).trim() : line.trim();
-      this.canvas.fill(2, y, layout.leftWidth - 2, 1, NO_COLOR);
-      this.canvas.put(3, y, "✓", k.green);
-      this.canvas.text(5, y, clip(key, keyWidth - 1), k.mute);
-      this.canvas.text(5 + keyWidth, y, clip(value, layout.leftWidth - keyWidth - 6), k.ink);
+      return {
+        key: split > 0 ? line.slice(0, split).trim().toLowerCase() : "",
+        value: split > 0 ? line.slice(split + 1).trim() : line.trim(),
+      };
     });
+    const keyWidth = Math.min(22, Math.max(...fields.map(({ key }) => key.length), 8) + 2);
+    const valueWidth = layout.leftWidth - keyWidth - 6;
+    const lines = fields.flatMap(({ key, value }) =>
+      wrap(value, valueWidth).map((text, index) => ({ key: index === 0 ? key : "", text })),
+    );
+    controller.reviewLineCount = warnings.length + lines.length;
+    phase.offset = Math.min(phase.offset, Math.max(0, controller.reviewLineCount - rows));
+    for (let index = 0; index < rows; index++) {
+      const row = phase.offset + index;
+      const y = layout.top + index;
+      const warning = warnings[row];
+      if (warning !== undefined) {
+        this.canvas.text(3, y, `▲ ${warning}`, k.amber);
+        continue;
+      }
+      const line = lines[row - warnings.length];
+      if (!line) break;
+      this.canvas.fill(2, y, layout.leftWidth - 2, 1, NO_COLOR);
+      if (line.key) this.canvas.put(3, y, "✓", k.green);
+      this.canvas.text(5, y, clip(line.key, keyWidth - 1), k.mute);
+      this.canvas.text(5 + keyWidth, y, line.text, k.ink);
+    }
   }
 
   private ghostNode(controller: TuiController): ConstellationNode | undefined {

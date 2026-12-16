@@ -1,11 +1,12 @@
 import { expect, test } from "bun:test";
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { getDefaultConfig } from "@/constants";
 import { createProject } from "@/helpers/core/create-project";
 import { runWithContextAsync } from "@/presentation/context";
+import { UserCancelledError } from "@/presentation/errors";
 import { overwriteFingerprint } from "@/project/project-directory";
 
 test.each(["edit", "replace"])(
@@ -43,3 +44,40 @@ test.each(["edit", "replace"])(
     }
   },
 );
+
+test("cancel at the manifest checkpoint restores an overwritten project", async () => {
+  const root = await mkdtemp(join(tmpdir(), "bfs-review-"));
+  const projectDir = join(root, "example");
+  try {
+    await mkdir(join(projectDir, "src"), { recursive: true });
+    await writeFile(join(projectDir, "src", "index.ts"), "original");
+    await writeFile(join(projectDir, "package.json"), "{}");
+    const reviewedOverwrite = await overwriteFingerprint(projectDir);
+    const config = {
+      ...getDefaultConfig(),
+      projectDir,
+      projectName: "example",
+      relativePath: "example",
+      install: false,
+      git: false,
+      addons: [],
+    };
+    await expect(
+      runWithContextAsync({ silent: true }, () =>
+        createProject(config, {
+          clearExistingDirectory: true,
+          reviewedOverwrite,
+          onScaffoldCheckpoint(stage) {
+            if (stage === "committed") throw new UserCancelledError();
+          },
+        }),
+      ),
+    ).rejects.toBeInstanceOf(UserCancelledError);
+    expect(await readFile(join(projectDir, "package.json"), "utf8")).toBe("{}");
+    expect(await readFile(join(projectDir, "src", "index.ts"), "utf8")).toBe("original");
+    expect(await readdir(root)).toEqual(["example"]);
+    expect((await readdir(projectDir)).sort()).toEqual(["package.json", "src"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

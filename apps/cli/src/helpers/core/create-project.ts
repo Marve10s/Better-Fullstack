@@ -33,7 +33,7 @@ import {
 import { formatProject } from "@/platform/file-formatter";
 import { childStderr, isSilent } from "@/presentation/context";
 import { UserCancelledError } from "@/presentation/errors";
-import { overwriteFingerprint } from "@/project/project-directory";
+import { beginReviewedOverwrite, overwriteFingerprint } from "@/project/project-directory";
 import { ProjectCreationError, type CreationStage } from "@/telemetry/creation-failure";
 import { getStandaloneBackendEcosystem, isToolingOverlayOnly, type ProjectConfig } from "@/types";
 
@@ -67,6 +67,7 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
   }
 
   let failureStage: CreationStage = "directory_preparation";
+  let overwrite: Awaited<ReturnType<typeof beginReviewedOverwrite>> | undefined;
   try {
     await fs.ensureDir(projectDir);
     failureStage = "generation";
@@ -100,7 +101,13 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       throw new Error("The destination changed since overwrite was selected. Review it and retry.");
     }
     cliInput.onScaffoldCheckpoint?.("before-write");
-    if (cliInput.clearExistingDirectory) await fs.emptyDir(projectDir);
+    if (cliInput.clearExistingDirectory) {
+      if (cliInput.reviewedOverwrite !== undefined) {
+        overwrite = await beginReviewedOverwrite(projectDir);
+      } else {
+        await fs.emptyDir(projectDir);
+      }
+    }
     await writeTreeToFilesystem(result.tree, projectDir);
     failureStage = "project_configuration";
     if (await fs.pathExists(path.join(projectDir, "package.json"))) {
@@ -139,6 +146,8 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
     }
 
     cliInput.onScaffoldCheckpoint?.("committed");
+    await overwrite?.commit();
+    overwrite = undefined;
     if (!isSilent()) log.success("Project template successfully scaffolded!");
 
     failureStage = "git_initialization";
@@ -286,10 +295,10 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       }),
     };
   } catch (error) {
-    await rollbackPartialProject(
-      projectDir,
-      dirHadContentBefore || cliInput.reviewedOverwrite !== undefined,
-    );
+    if (overwrite) await overwrite.rollback();
+    else if (cliInput.reviewedOverwrite === undefined) {
+      await rollbackPartialProject(projectDir, dirHadContentBefore);
+    }
     if (error instanceof UserCancelledError) throw error;
     if (error instanceof Error) {
       if (!isSilent()) console.error(error.stack);
