@@ -531,6 +531,7 @@
   "docsCliSummaryPythonPythonCaching": "Python 캐싱.",
   "docsCliSummaryPythonPythonRealtime": "Python 실시간 통신.",
   "docsCliSummaryPythonPythonObservability": "Python 관측성.",
+  "docsCliSummaryPythonPythonLogging": "Python 로깅 라이브러리.",
   "docsCliSummaryPythonPythonCli": "Python CLI 도구.",
   "docsCliSummaryPythonPythonCloudSdk": "Python 클라우드 SDK.",
   "docsCliSummaryPythonPythonHttpClient": "Python HTTP 클라이언트.",

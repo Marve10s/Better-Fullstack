@@ -531,6 +531,7 @@
   "docsCliSummaryPythonPythonCaching": "Python 缓存。",
   "docsCliSummaryPythonPythonRealtime": "Python 实时通信。",
   "docsCliSummaryPythonPythonObservability": "Python 可观测性。",
+  "docsCliSummaryPythonPythonLogging": "Python 日志库。",
   "docsCliSummaryPythonPythonCli": "Python CLI 工具。",
   "docsCliSummaryPythonPythonCloudSdk": "Python 云服务 SDK。",
   "docsCliSummaryPythonPythonHttpClient": "Python HTTP 客户端。",

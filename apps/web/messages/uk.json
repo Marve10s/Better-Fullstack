@@ -532,6 +532,7 @@
   "docsCliSummaryPythonPythonCaching": "Кешування в Python.",
   "docsCliSummaryPythonPythonRealtime": "Комунікація в реальному часі в Python.",
   "docsCliSummaryPythonPythonObservability": "Спостережуваність у Python.",
+  "docsCliSummaryPythonPythonLogging": "Бібліотека журналювання для Python.",
   "docsCliSummaryPythonPythonCli": "Інструменти CLI для Python.",
   "docsCliSummaryPythonPythonCloudSdk": "Хмарний SDK для Python.",
   "docsCliSummaryPythonPythonHttpClient": "HTTP-клієнт Python.",

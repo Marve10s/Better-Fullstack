@@ -531,6 +531,7 @@
   "docsCliSummaryPythonPythonCaching": "Caching für Python.",
   "docsCliSummaryPythonPythonRealtime": "Echtzeitkommunikation für Python.",
   "docsCliSummaryPythonPythonObservability": "Observability für Python.",
+  "docsCliSummaryPythonPythonLogging": "Protokollierungsbibliothek für Python.",
   "docsCliSummaryPythonPythonCli": "CLI-Werkzeuge für Python.",
   "docsCliSummaryPythonPythonCloudSdk": "Cloud-SDK für Python.",
   "docsCliSummaryPythonPythonHttpClient": "HTTP-Client für Python.",
