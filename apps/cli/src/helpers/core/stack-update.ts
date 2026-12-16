@@ -2635,21 +2635,17 @@ export async function applyStackUpdate(
     const contentOperations = plan.operations.filter(
       (candidate) => candidate.writeMode === "content",
     );
-    if (contentOperations.length > 0) {
-      for (const operation of contentOperations) {
-        // oxlint-disable-next-line no-await-in-loop -- each reviewed output is replaced atomically
-        await writeProjectTransactionFile(transaction, operation.path, operation.content);
-      }
+    for (const operation of contentOperations) {
+      // oxlint-disable-next-line no-await-in-loop -- each reviewed output is replaced atomically
+      await writeProjectTransactionFile(transaction, operation.path, operation.content);
     }
 
     const removeOperations = plan.operations.filter(
       (candidate) => candidate.writeMode === "remove",
     );
-    if (removeOperations.length > 0) {
-      for (const operation of removeOperations) {
-        // oxlint-disable-next-line no-await-in-loop -- each reviewed removal is journaled and revalidated
-        await removeProjectTransactionFile(transaction, operation.path);
-      }
+    for (const operation of removeOperations) {
+      // oxlint-disable-next-line no-await-in-loop -- each reviewed removal is journaled and revalidated
+      await removeProjectTransactionFile(transaction, operation.path);
     }
 
     const migrationContent = await buildMigrationChecklistContent(plan.projectDir, plan);

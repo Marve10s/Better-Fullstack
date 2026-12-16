@@ -985,6 +985,48 @@ describe("Virtual Generator Regressions", () => {
     expect(graphqlRoute).not.toContain('from "@/lib/auth"');
   });
 
+  it.each(["none", "better-auth"] as const)(
+    "matches the NestJS oRPC context to the %s auth mode",
+    async (auth) => {
+      const result = await createVirtual({
+        projectName: "nest-orpc",
+        frontend: ["next"],
+        backend: "nestjs",
+        runtime: "node",
+        api: "orpc",
+        database: "sqlite",
+        orm: "kysely",
+        auth,
+      });
+      expect(result.success).toBe(true);
+      const context = readTextFromTree(result.tree!, "packages/api/src/context.ts");
+      if (auth === "none") {
+        expect(context).toContain("createContext()");
+      } else {
+        expect(context).toContain("auth.api.getSession(");
+        expect(context).toContain("req.headers");
+      }
+    },
+  );
+
+  it("omits missing client routes and controls for server-only Passport", async () => {
+    const result = await createVirtual({
+      projectName: "next-passport",
+      frontend: ["next"],
+      backend: "express",
+      runtime: "bun",
+      api: "trpc",
+      database: "postgres",
+      orm: "drizzle",
+      auth: "passport",
+    });
+    expect(result.success).toBe(true);
+    const header = readTextFromTree(result.tree!, "apps/web/src/components/header.tsx");
+    expect(header).toContain('to: "/"');
+    expect(header).not.toContain("/dashboard");
+    expect(header).not.toContain("user-menu");
+  });
+
   it("mounts Better Auth and oRPC as same-origin Nitro routes in fullstack Nuxt", async () => {
     const result = await createVirtual({
       projectName: "nuxt-orpc-auth",
