@@ -1,10 +1,8 @@
 import { Outlet, HeadContent, Scripts, createRootRoute, Link } from "@tanstack/react-router";
-import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
-import { lazy, Suspense, type ReactNode, useEffect, useSyncExternalStore } from "react";
+import { lazy, Suspense, type ComponentType, type ReactNode, useEffect, useSyncExternalStore } from "react";
 
 import geistSansUrl from "@/assets/fonts/Geist-Variable-latin.woff2";
 import geistMonoUrl from "@/assets/fonts/GeistMono-Variable-latin.woff2";
-import { PageAnalytics } from "@/components/analytics/page-analytics";
 import { Navbar } from "@/components/navbar";
 import Providers from "@/components/providers";
 import {
@@ -265,9 +263,9 @@ function RootDocument({ children }: { children: ReactNode }) {
   );
 }
 
-function beforeSendAnalytics(event: BeforeSendEvent) {
-  return isBrowserTelemetryEnabled() ? event : null;
-}
+const PageAnalytics = lazy<ComponentType>(() =>
+  import("@/components/analytics/page-analytics").catch(() => ({ default: () => null })),
+);
 
 function BrowserAnalytics() {
   const enabled = useSyncExternalStore(
@@ -276,9 +274,8 @@ function BrowserAnalytics() {
     () => false,
   );
   return enabled ? (
-    <>
+    <Suspense fallback={null}>
       <PageAnalytics />
-      <Analytics beforeSend={beforeSendAnalytics} />
-    </>
+    </Suspense>
   ) : null;
 }
