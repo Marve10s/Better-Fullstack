@@ -39,6 +39,11 @@ export async function beginReviewedOverwrite(projectDir: string) {
   if (parent === projectDir) throw new Error("Cannot overwrite a filesystem root.");
   const original = await lstat(projectDir);
   const backup = await fs.mkdtemp(path.join(parent, ".bfs-overwrite-"));
+  async function moveEntries(destination: string, entries: string[]) {
+    for (const entry of entries) {
+      await fs.rename(path.join(projectDir, entry), path.join(destination, entry));
+    }
+  }
   async function restore() {
     for (const entry of await readdir(backup)) {
       await fs.move(path.join(backup, entry), path.join(projectDir, entry), { overwrite: false });
@@ -46,9 +51,7 @@ export async function beginReviewedOverwrite(projectDir: string) {
     await fs.rmdir(backup);
   }
   try {
-    for (const entry of await readdir(projectDir)) {
-      await fs.rename(path.join(projectDir, entry), path.join(backup, entry));
-    }
+    await moveEntries(backup, await readdir(projectDir));
   } catch (error) {
     await restore();
     throw error;
@@ -59,8 +62,20 @@ export async function beginReviewedOverwrite(projectDir: string) {
       if (current.dev !== original.dev || current.ino !== original.ino) {
         throw new Error(`The destination was replaced. Original files are in ${backup}.`);
       }
-      await fs.emptyDir(projectDir);
-      await restore();
+      const entries = await readdir(projectDir);
+      try {
+        if (entries.length) {
+          const recovery = await fs.mkdtemp(path.join(parent, ".bfs-partial-"));
+          log.warn(`Saving files created during setup in ${recovery}.`);
+          await moveEntries(recovery, entries);
+        }
+        await restore();
+      } catch (cause) {
+        throw new Error(
+          `Could not finish restoring the project. Check ${backup} for original files.`,
+          { cause },
+        );
+      }
     },
     async commit() {
       try {
