@@ -456,6 +456,7 @@ export const ICON_REGISTRY: Record<string, IconConfig> = {
   // ─── Package Manager ───────────────────────────────────────────────────────
   npm: { type: "si", slug: "npm", hex: "CB3837" },
   pnpm: { type: "si", slug: "pnpm", hex: "F69220" },
+  yarn: { type: "si", slug: "yarn", hex: "2C8EBF" },
   // bun handled above
 
   // ─── Code Quality ──────────────────────────────────────────────────────────

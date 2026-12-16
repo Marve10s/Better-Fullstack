@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { TbCheck as Check, TbChevronDown as ChevronDown, TbCopy as Copy } from "react-icons/tb";
 
 import { OpenAIMark } from "@/components/home/provider-marks";
@@ -142,47 +142,66 @@ export const AGENT_TABS: readonly AgentTab[] = [
   },
 ] as const;
 
-const MAIN_TAB_IDS = ["claude-code", "codex", "cursor", "antigravity"] as const;
-const MAIN_TABS = AGENT_TABS.filter((tab) =>
-  MAIN_TAB_IDS.includes(tab.id as (typeof MAIN_TAB_IDS)[number]),
-);
-const MORE_TABS = AGENT_TABS.filter(
-  (tab) => !MAIN_TAB_IDS.includes(tab.id as (typeof MAIN_TAB_IDS)[number]),
-);
+const DEFAULT_MAIN_TAB_IDS: readonly string[] = ["claude-code", "codex", "cursor", "antigravity"];
 
-export function AgentCommandTabs({ className }: { className?: string }) {
-  const [agentId, setAgentId] = useState<string>(AGENT_TABS[0].id);
-  const [copied, setCopied] = useState(false);
+export function AgentCommandTabs({
+  className,
+  hintClassName = "text-muted-foreground",
+  mainTabIds = DEFAULT_MAIN_TAB_IDS,
+}: {
+  className?: string;
+  hintClassName?: string;
+  mainTabIds?: readonly string[];
+}) {
+  const mainTabs = AGENT_TABS.filter((tab) => mainTabIds.includes(tab.id));
+  const moreTabs = AGENT_TABS.filter((tab) => !mainTabIds.includes(tab.id));
+  const [agentId, setAgentId] = useState(mainTabs[0]?.id ?? AGENT_TABS[0].id);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimer = useRef(0);
+  const copyToken = useRef(0);
   const agent = AGENT_TABS.find((tab) => tab.id === agentId) ?? AGENT_TABS[0];
+  const copied = copiedId === agent.id;
+
+  const select = useCallback(
+    (id: string) => {
+      if (id === agentId) return;
+      copyToken.current += 1;
+      window.clearTimeout(copyTimer.current);
+      setCopiedId(null);
+      setAgentId(id);
+    },
+    [agentId],
+  );
 
   const copy = useCallback(() => {
-    const command = AGENT_TABS.find((tab) => tab.id === agentId)?.command ?? "";
+    const { id, command } = agent;
+    copyToken.current += 1;
+    const token = copyToken.current;
     navigator.clipboard.writeText(command).then(
       () => {
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1600);
+        if (token !== copyToken.current) return;
+        window.clearTimeout(copyTimer.current);
+        setCopiedId(id);
+        copyTimer.current = window.setTimeout(() => setCopiedId(null), 1600);
         return;
       },
       () => {},
     );
-  }, [agentId]);
+  }, [agent]);
 
   return (
     <div className={className}>
-      <div className="overflow-hidden rounded-md border border-border bg-card">
+      <div className="overflow-hidden rounded-md border border-border bg-card text-card-foreground">
         <div className="flex flex-wrap border-b border-border">
-          {MAIN_TABS.map((tab) => (
-            <AgentTabButton
-              key={tab.id}
-              tab={tab}
-              active={agentId === tab.id}
-              onSelect={setAgentId}
-            />
+          {mainTabs.map((tab) => (
+            <AgentTabButton key={tab.id} tab={tab} active={agentId === tab.id} onSelect={select} />
           ))}
-          <MoreAgentsTab activeId={agentId} onSelect={setAgentId} />
+          {moreTabs.length > 0 ? (
+            <MoreAgentsTab tabs={moreTabs} activeId={agentId} onSelect={select} />
+          ) : null}
         </div>
         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4">
-          <code className="truncate font-mono text-xs sm:text-sm">
+          <code className="min-w-0 font-mono text-xs [overflow-wrap:anywhere] sm:text-sm">
             {agent.shell ? <span className="text-ink dark:text-brand">$ </span> : null}
             {agent.command}
           </code>
@@ -199,7 +218,12 @@ export function AgentCommandTabs({ className }: { className?: string }) {
           </button>
         </div>
       </div>
-      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+      <p
+        className={cn(
+          "mt-2 font-mono text-[10px] tracking-[0.12em] [overflow-wrap:anywhere]",
+          hintClassName,
+        )}
+      >
         {agent.target ? m.llmPasteInto({ target: agent.target }) : m.llmRunInTerminal()}
       </p>
     </div>
@@ -207,13 +231,15 @@ export function AgentCommandTabs({ className }: { className?: string }) {
 }
 
 function MoreAgentsTab({
+  tabs,
   activeId,
   onSelect,
 }: {
+  tabs: readonly AgentTab[];
   activeId: string;
   onSelect: (id: string) => void;
 }) {
-  const selected = MORE_TABS.find((tab) => tab.id === activeId);
+  const selected = tabs.find((tab) => tab.id === activeId);
 
   return (
     <DropdownMenu>
@@ -230,7 +256,7 @@ function MoreAgentsTab({
         <ChevronDown className="size-3.5" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-52">
-        {MORE_TABS.map((tab) => (
+        {tabs.map((tab) => (
           <MoreAgentItem key={tab.id} tab={tab} onSelect={onSelect} />
         ))}
       </DropdownMenuContent>
