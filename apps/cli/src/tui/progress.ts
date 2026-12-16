@@ -21,17 +21,23 @@ function pushUnique(lines: ProgressLine[], line: ProgressLine): ProgressLine[] {
   return [...lines, line];
 }
 
-export function appendProgress(lines: ProgressLine[], output: string): ProgressLine[] {
-  let next = lines;
+export function appendProgress(
+  lines: ProgressLine[],
+  output: string,
+  source: "stdout" | "stderr" = "stdout",
+): ProgressLine[] {
+  const tail = lines.at(-1);
+  const active = source === "stderr" && tail?.state === "active" ? tail : undefined;
+  let next = active ? lines.slice(0, -1) : lines;
   for (const raw of output.split(/\r\n|\r|\n/)) {
     const line = raw.replace(FRAME_CHARS, "").trim();
     if (!line || line.startsWith("still working: ")) continue;
     const last = next.at(-1);
     const mark = [...line][0] ?? "";
     const body = line.slice(mark.length).trim();
-    if (INSTALL_START.test(line)) {
+    if (source === "stdout" && INSTALL_START.test(line)) {
       next = settleActive(next, "active", line);
-    } else if (SPINNER_FRAMES.has(mark)) {
+    } else if (source === "stdout" && SPINNER_FRAMES.has(mark)) {
       const text = body.replace(/\.+$/, "");
       if (text) next = settleActive(next, "active", text);
     } else if (DONE_MARKS.has(mark) && body) {
@@ -46,7 +52,7 @@ export function appendProgress(lines: ProgressLine[], output: string): ProgressL
       next = pushUnique(next, { text: line, state: "done" });
     }
   }
-  return next.slice(-40);
+  return active ? [...next.slice(-39), active] : next.slice(-40);
 }
 
 const MAX_NEXT_STEPS = 10;

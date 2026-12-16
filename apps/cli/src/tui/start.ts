@@ -115,7 +115,7 @@ function captureOutput(controller: TuiController) {
         typeof chunk === "string" ? chunk : Buffer.from(chunk).toString(),
       );
       text = `${text}${plain}`.slice(-200_000);
-      controller.addNotice(plain);
+      controller.addNotice(plain, fd === 2 ? "stderr" : "stdout");
       const done = typeof encoding === "function" ? encoding : callback;
       if (typeof done === "function") done();
       return true;

@@ -51,6 +51,21 @@ test("a full progress log keeps the active step above the bar", () => {
   expect(screen).toContain("░");
 });
 
+test("installer stderr cannot finish the active step or hide the progress bar", () => {
+  const controller = new TuiController();
+  controller.launch("Starting");
+  controller.addNotice("Running bun install");
+  controller.addNotice("Resolving packages\n✓ Downloaded dependencies\n", "stderr");
+  const screen = render(controller);
+  expect(screen).toContain("Downloaded dependencies");
+  expect(screen).toContain("Running bun install");
+  expect(screen).toContain("░");
+  controller.addNotice("Dependencies installed successfully");
+  const finished = render(controller);
+  expect(finished).toContain("Dependencies installed successfully");
+  expect(finished).not.toContain("░");
+});
+
 test("a compact landing card directs the user to omitted instructions", async () => {
   const controller = new TuiController();
   const done = controller.land({

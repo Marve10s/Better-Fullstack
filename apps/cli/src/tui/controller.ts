@@ -153,9 +153,9 @@ export class TuiController implements PromptDriver {
     return () => this.listeners.delete(listener);
   }
 
-  addNotice(text: string): void {
+  addNotice(text: string, source: "stdout" | "stderr" = "stdout"): void {
     if (this.phase.kind === "launch" || this.phase.kind === "landed") {
-      this.progress = appendProgress(this.progress, text);
+      this.progress = appendProgress(this.progress, text, source);
       return this.changed();
     }
     const lines = text
