@@ -10,7 +10,7 @@ import { displayConfig } from "@/config/display-config";
 import { generateReproducibleCommand } from "@/lifecycle/generate-reproducible-command";
 import { setOutputCaptured, setPromptDriver } from "@/presentation/context";
 import { exitCancelled } from "@/presentation/errors";
-import { navigableConfirm } from "@/prompts/core/navigable";
+import { isCancel, isGoBack, navigableConfirm } from "@/prompts/core/navigable";
 import { mountTui, type TuiApp } from "@/tui/app";
 import { TuiController } from "@/tui/controller";
 import { extractNextSteps } from "@/tui/progress";
@@ -83,7 +83,8 @@ async function ensureRuntime(): Promise<string | undefined> {
     message: `The beta TUI downloads OpenTUI ${OPENTUI_VERSION} once (about ${OPENTUI_DOWNLOAD_MB} MB, ${OPENTUI_DISK_MB} MB on disk) into ${displayPath(dir)}. Download it now?`,
     initialValue: true,
   });
-  if (consent !== true) {
+  if (isCancel(consent) || isGoBack(consent)) return exitCancelled();
+  if (!consent) {
     log.info("Continuing in the classic CLI.");
     return undefined;
   }

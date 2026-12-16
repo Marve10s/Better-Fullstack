@@ -101,7 +101,7 @@ async function gatherWithTui(stack: Script, quickPick = false) {
     setPromptDriver(controller);
     return gather(stack);
   });
-  return { config, prompts: controller.decisions.length };
+  return { config, prompts: controller.decisions.length, controller };
 }
 
 const STACKS: Record<string, Script> = {
@@ -142,6 +142,23 @@ describe("beta TUI config equivalence", () => {
       expect(config).toEqual(classic);
     });
   }
+
+  test("multi-ecosystem choices appear without a single-stack command", async () => {
+    const { summarize } = await import("@/tui/summary");
+    const stack = {
+      "Select project composition": "multi",
+      "How much do you want to configure?": "core",
+      "Select TypeScript web frontend": "next",
+      "Select backend ecosystem": "go",
+    };
+    const { controller, config } = await gatherWithTui(stack);
+    expect(config).toEqual(await gatherClassic(stack));
+    const summary = summarize(controller);
+    const labels = summary.nodes.map((node) => node.label);
+    expect(labels).toEqual(expect.arrayContaining(["next", "go"]));
+    expect(labels).not.toContain("core");
+    expect(summary.command).toBe("");
+  });
 
   test("quick-pick number keys produce the same config as arrow keys", async () => {
     const stack = STACKS["TypeScript, full scope"] ?? {};

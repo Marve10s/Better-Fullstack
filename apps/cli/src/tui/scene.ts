@@ -568,7 +568,7 @@ export class Scene {
     const lines = [
       ...(highlighted?.hint ? wrap(highlighted.hint, width).slice(0, 2) : []),
       ...summary.compatibility.slice(0, 2).flatMap((line) => wrap(line.text, width).slice(0, 1)),
-      ...wrap(summary.command, width).slice(0, 3),
+      ...wrap(summary.command || "The CLI builds the command once all parts are selected.", width).slice(0, 3),
     ];
     return { title: "why", color: k.accDim, lines: lines.map((text) => ({ text, color: k.mute })) };
   }

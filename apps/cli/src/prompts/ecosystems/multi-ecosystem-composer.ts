@@ -242,6 +242,7 @@ export function getComposerAppFrontends(
 
 export async function getCompositionModeChoice(): Promise<CompositionMode> {
   const response = await navigableSelect<CompositionMode>({
+    stepKey: "compositionMode",
     message: "Select project composition",
     options: [
       {

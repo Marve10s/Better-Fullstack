@@ -100,20 +100,23 @@ function nodeLabel(value: unknown): string | undefined {
 
 export function constellationNodes(decisions: TuiDecision[]): ConstellationNode[] {
   const latestByKey = new Map<string, TuiDecision>();
+  let composing = false;
   for (const decision of decisions) {
-    if (!decision.stepKey || HIDDEN_NODE_KEYS.has(decision.stepKey)) continue;
-    latestByKey.delete(decision.stepKey);
-    latestByKey.set(decision.stepKey, decision);
+    if (decision.stepKey === "compositionMode") composing = decision.value === "multi";
+    const key = decision.stepKey ?? (composing ? decision.message : undefined);
+    if (!key || HIDDEN_NODE_KEYS.has(key)) continue;
+    latestByKey.delete(key);
+    latestByKey.set(key, decision);
   }
   const seenLabels = new Set<string>();
-  return [...latestByKey.values()].flatMap((decision) => {
+  return [...latestByKey].flatMap(([key, decision]) => {
     const label = nodeLabel(decision.value);
-    if (!label || !decision.stepKey || seenLabels.has(label)) return [];
+    if (!label || seenLabels.has(label)) return [];
     seenLabels.add(label);
     const value = Array.isArray(decision.value)
       ? decision.value.find((item) => item !== "none")
       : decision.value;
-    return [{ key: decision.stepKey, value, label }];
+    return [{ key, value, label }];
   });
 }
 
@@ -225,6 +228,7 @@ export function summarize(controller: TuiController): TuiSummary {
     reviewing: phase.kind === "review",
   });
   const settled = phase.kind !== "prompt";
+  const composing = latest(decisions, "compositionMode")?.value === "multi";
   return {
     projectName: typeof decided.projectName === "string" ? decided.projectName : "my-app",
     ecosystem: latest(decisions, "ecosystem")?.answer,
@@ -236,7 +240,7 @@ export function summarize(controller: TuiController): TuiSummary {
           conflictKeys: [],
         }
       : compatibilityLines(controller, decided, ecosystem)),
-    command: phase.kind === "review" ? phase.review.command : liveCommand(decided),
+    command: phase.kind === "review" ? phase.review.command : composing ? "" : liveCommand(decided),
     nodes: constellationNodes(decisions),
   };
 }

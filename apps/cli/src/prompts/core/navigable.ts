@@ -106,12 +106,17 @@ async function runWithNavigation<T>(prompt: any): Promise<T | symbol> {
 
 function runWithDriver<T>(
   ask: (driver: PromptDriver, navigation: PromptNavigation) => Promise<T>,
+  fallbackKey?: string,
 ): Promise<T> | undefined {
   const driver = getPromptDriver();
   if (!driver) return undefined;
   ctxSetLastPromptShownUI(true);
   const step = getPromptStep();
-  return ask(driver, { canGoBack: !ctxIsFirstPrompt(), stepKey: step?.key, results: step?.results });
+  return ask(driver, {
+    canGoBack: !ctxIsFirstPrompt(),
+    stepKey: step?.key ?? fallbackKey,
+    results: step?.results,
+  });
 }
 
 interface SelectOption<T> {
@@ -122,13 +127,14 @@ interface SelectOption<T> {
 }
 
 export interface NavigableSelectOptions<T> {
+  stepKey?: string;
   message: string;
   options: SelectOption<T>[];
   initialValue?: T;
 }
 
 export async function navigableSelect<T>(opts: NavigableSelectOptions<T>): Promise<T | symbol> {
-  const driven = runWithDriver((driver, navigation) => driver.select(opts, navigation));
+  const driven = runWithDriver((driver, navigation) => driver.select(opts, navigation), opts.stepKey);
   if (driven) return driven;
 
   if (!canPromptInteractively()) {
@@ -187,6 +193,7 @@ export async function navigableSelect<T>(opts: NavigableSelectOptions<T>): Promi
 }
 
 export interface NavigableMultiselectOptions<T> {
+  stepKey?: string;
   message: string;
   options: SelectOption<T>[];
   initialValues?: T[];
@@ -197,7 +204,10 @@ export interface NavigableMultiselectOptions<T> {
 export async function navigableMultiselect<T>(
   opts: NavigableMultiselectOptions<T>,
 ): Promise<T[] | symbol> {
-  const driven = runWithDriver((driver, navigation) => driver.multiselect(opts, navigation));
+  const driven = runWithDriver(
+    (driver, navigation) => driver.multiselect(opts, navigation),
+    opts.stepKey,
+  );
   if (driven) return driven;
 
   if (!canPromptInteractively()) return opts.initialValues ?? [];
