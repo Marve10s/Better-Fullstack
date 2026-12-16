@@ -4,6 +4,7 @@ import type {
   NavigableSelectOptions,
   NavigableTextOptions,
 } from "@/prompts/core/navigable";
+import type { VersionChannel } from "@/types";
 import type { PromptDriver, PromptNavigation } from "@/prompts/core/prompt-driver";
 
 import { UserCancelledError } from "@/presentation/errors";
@@ -146,7 +147,17 @@ export class TuiController implements PromptDriver {
   private pending: Pending | undefined;
   private listeners = new Set<() => void>();
 
-  constructor(readonly initialProjectName?: string) {}
+  constructor(
+    readonly initialProjectName?: string,
+    readonly versionChannel?: VersionChannel,
+  ) {}
+
+  checkpointDecisions() {
+    const saved = this.decisions;
+    return () => {
+      this.decisions = saved;
+    };
+  }
 
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);

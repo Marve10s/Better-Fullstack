@@ -67,9 +67,12 @@ export function extractNextSteps(output: string): string[] {
   const start = lines.findIndex((line) => /^next steps:?$/i.test(line));
   if (start === -1) return [];
   const steps: string[] = [];
-  for (const line of lines.slice(start + 1)) {
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
     if (!line) {
-      if (steps.length > 0) break;
+      const addresses =
+        lines[i + 1] === "Your project will be available at:" && lines[i + 2]?.includes("http");
+      if (steps.length > 0 && !addresses) break;
       continue;
     }
     steps.push(line.replace(/^\d+\.\s*/, ""));

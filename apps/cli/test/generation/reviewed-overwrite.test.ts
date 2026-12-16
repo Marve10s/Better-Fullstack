@@ -69,7 +69,7 @@ test("cancel at the manifest checkpoint restores an overwritten project", async 
           clearExistingDirectory: true,
           reviewedOverwrite,
           onScaffoldCheckpoint(stage) {
-            if (stage !== "committed") return;
+            if (stage !== "before-commit") return;
             writeFileSync(join(projectDir, "notes.txt"), "during setup");
             throw new UserCancelledError();
           },
@@ -82,6 +82,68 @@ test("cancel at the manifest checkpoint restores an overwritten project", async 
     expect(recovery).toHaveLength(1);
     expect(await readFile(join(root, recovery[0]!, "notes.txt"), "utf8")).toBe("during setup");
     expect((await readdir(projectDir)).sort()).toEqual(["package.json", "src"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test.each(["add", "edit"])("preserves a last-minute %s before backup", async (change) => {
+  const root = await mkdtemp(join(tmpdir(), "bfs-review-"));
+  const projectDir = join(root, "example");
+  try {
+    await mkdir(projectDir);
+    await writeFile(join(projectDir, "original.txt"), "before");
+    const file = join(projectDir, change === "add" ? "new.txt" : "original.txt");
+    const config = {
+      ...getDefaultConfig(),
+      projectDir,
+      projectName: "example",
+      relativePath: "example",
+      install: false,
+      git: false,
+      addons: [],
+    };
+    const reviewedOverwrite = await overwriteFingerprint(projectDir);
+    await expect(
+      runWithContextAsync({ silent: true }, () =>
+        createProject(config, {
+          clearExistingDirectory: true,
+          reviewedOverwrite,
+          onScaffoldCheckpoint(stage) {
+            if (stage === "before-write") writeFileSync(file, "edited");
+          },
+        }),
+      ),
+    ).rejects.toThrow("changed since overwrite was selected");
+    expect(await readFile(file, "utf8")).toBe("edited");
+    expect(await readdir(root)).toEqual(["example"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a setup prompt exiting the process restores the reviewed project", async () => {
+  const root = await mkdtemp(join(tmpdir(), "bfs-review-"));
+  const projectDir = join(root, "example");
+  try {
+    await mkdir(projectDir);
+    await writeFile(join(projectDir, "original.txt"), "original");
+    const script = `
+      import { beginReviewedOverwrite, overwriteFingerprint } from "./src/project/project-directory";
+      import { exitCancelled } from "./src/presentation/errors";
+      const dir = process.env.PROJECT_DIR;
+      await beginReviewedOverwrite(dir, await overwriteFingerprint(dir));
+      await Bun.write(dir + "/new.txt", "partial");
+      exitCancelled("Operation cancelled");
+    `;
+    const child = Bun.spawn([process.execPath, "-e", script], {
+      cwd: join(import.meta.dir, "../.."),
+      env: { ...process.env, PROJECT_DIR: projectDir },
+    });
+    expect(await child.exited).toBe(1);
+    expect(await readFile(join(projectDir, "original.txt"), "utf8")).toBe("original");
+    const partial = (await readdir(root)).find((name) => name.startsWith(".bfs-partial-"));
+    expect(await readFile(join(root, partial!, "new.txt"), "utf8")).toBe("partial");
   } finally {
     await rm(root, { recursive: true, force: true });
   }

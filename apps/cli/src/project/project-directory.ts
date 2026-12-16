@@ -2,81 +2,111 @@ import { isCancel, log, select, spinner } from "@clack/prompts";
 import fs from "fs-extra";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { lstat, readdir } from "node:fs/promises";
+import { lstat, readdir, readlink } from "node:fs/promises";
 import path from "node:path";
 import pc from "picocolors";
 
-import { getProjectName } from "@/prompts/project/project-name";
+import type { NavigableSelectOptions } from "@/prompts/core/navigable";
+
 import { getPromptDriver, isSilent } from "@/presentation/context";
 import { exitCancelled, handleError } from "@/presentation/errors";
-import type { NavigableSelectOptions } from "@/prompts/core/navigable";
+import { getProjectName } from "@/prompts/project/project-name";
 
 type DirectoryConflictAction = "overwrite" | "merge" | "rename" | "cancel";
 
-export async function overwriteFingerprint(projectDir: string) {
+export async function overwriteFingerprint(projectDir: string, contents = projectDir) {
   const hash = createHash("sha256");
-  async function visit(target: string) {
-    const stat = await lstat(target, { bigint: true });
-    if (target === projectDir && !stat.isDirectory()) {
-      throw new Error("Overwrite requires a directory, not a link.");
-    }
-    hash.update(JSON.stringify(target));
-    hash.update(`:${stat.dev}:${stat.ino}:${stat.size}:${stat.ctimeNs}:${stat.mtimeNs};`);
-    if (stat.isFile()) {
-      for await (const chunk of createReadStream(target)) hash.update(chunk);
-    } else if (stat.isDirectory()) {
-      for (const entry of (await readdir(target)).sort()) {
-        await visit(path.join(target, entry));
+  const root = await lstat(projectDir, { bigint: true });
+  if (!root.isDirectory()) throw new Error("Overwrite requires a directory, not a link.");
+  hash.update(`${root.dev}:${root.ino};`);
+  async function visit(directory: string) {
+    for (const entry of (await readdir(directory)).sort()) {
+      const target = path.join(directory, entry);
+      const stat = await lstat(target, { bigint: true });
+      hash.update(JSON.stringify(path.relative(contents, target)));
+      hash.update(`:${stat.dev}:${stat.ino}:${stat.mode}:${stat.size};`);
+      if (stat.isFile()) {
+        for await (const chunk of createReadStream(target)) hash.update(chunk);
+      } else if (stat.isSymbolicLink()) {
+        hash.update(await readlink(target));
+      } else if (stat.isDirectory()) {
+        await visit(target);
       }
     }
   }
-  await visit(projectDir);
+  await visit(contents);
   return hash.digest("hex");
 }
 
-export async function beginReviewedOverwrite(projectDir: string) {
+export async function beginReviewedOverwrite(projectDir: string, reviewed: string) {
   const parent = path.dirname(projectDir);
   if (parent === projectDir) throw new Error("Cannot overwrite a filesystem root.");
   const original = await lstat(projectDir);
   const backup = await fs.mkdtemp(path.join(parent, ".bfs-overwrite-"));
-  async function moveEntries(destination: string, entries: string[]) {
+  function moveEntries(destination: string, entries: string[]) {
     for (const entry of entries) {
-      await fs.rename(path.join(projectDir, entry), path.join(destination, entry));
+      fs.renameSync(path.join(projectDir, entry), path.join(destination, entry));
     }
   }
-  async function restore(savePartial: boolean) {
+  let writing = false;
+  function restore() {
+    const current = fs.lstatSync(projectDir);
+    if (current.dev !== original.dev || current.ino !== original.ino) {
+      throw new Error("The destination was replaced.");
+    }
+    if (writing) {
+      const entries = fs.readdirSync(projectDir);
+      if (entries.length) {
+        const recovery = fs.mkdtempSync(path.join(parent, ".bfs-partial-"));
+        log.warn(`Saving files created during setup in ${recovery}.`);
+        moveEntries(recovery, entries);
+      }
+    }
+    for (const entry of fs.readdirSync(backup)) {
+      fs.moveSync(path.join(backup, entry), path.join(projectDir, entry), { overwrite: false });
+    }
+    fs.rmdirSync(backup);
+  }
+  const recoveryMessage = `Could not finish restoring the project. Check ${backup} for original files.`;
+  function restoreOnExit() {
     try {
-      const current = await lstat(projectDir);
-      if (current.dev !== original.dev || current.ino !== original.ino) {
-        throw new Error("The destination was replaced.");
-      }
-      if (savePartial) {
-        const entries = await readdir(projectDir);
-        if (entries.length) {
-          const recovery = await fs.mkdtemp(path.join(parent, ".bfs-partial-"));
-          log.warn(`Saving files created during setup in ${recovery}.`);
-          await moveEntries(recovery, entries);
-        }
-      }
-      for (const entry of await readdir(backup)) {
-        await fs.move(path.join(backup, entry), path.join(projectDir, entry), { overwrite: false });
-      }
-      await fs.rmdir(backup);
-    } catch (cause) {
-      const message = `Could not finish restoring the project. Check ${backup} for original files.`;
-      log.error(message);
-      throw new Error(message, { cause });
+      restore();
+    } catch {
+      fs.writeSync(2, recoveryMessage + "\n");
     }
   }
+  function rollback(error: unknown) {
+    process.off("exit", restoreOnExit);
+    try {
+      restore();
+    } catch (restoreError) {
+      log.error(recoveryMessage);
+      const failure = new AggregateError([error, restoreError], recoveryMessage, { cause: error });
+      throw failure;
+    }
+  }
+  async function verifyBackup() {
+    if ((await overwriteFingerprint(projectDir, backup)) !== reviewed) {
+      throw new Error("The destination changed since overwrite was selected. Review it and retry.");
+    }
+  }
+  process.once("exit", restoreOnExit);
   try {
-    await moveEntries(backup, await readdir(projectDir));
+    moveEntries(backup, fs.readdirSync(projectDir));
+    await verifyBackup();
+    if (fs.readdirSync(projectDir).length) {
+      throw new Error("Files appeared during backup. Review the destination and retry.");
+    }
   } catch (error) {
-    await restore(false);
+    rollback(error);
     throw error;
   }
+  writing = true;
   return {
-    rollback: () => restore(true),
+    verifyBackup,
+    rollback,
     async commit() {
+      process.off("exit", restoreOnExit);
       try {
         await fs.remove(backup);
       } catch {

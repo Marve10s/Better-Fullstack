@@ -530,7 +530,11 @@ export async function createProjectHandler(
       }
       if (shouldStartBetaTui(input, hasConfigBase, builderChoice)) {
         const { startBetaTui } = await import("@/tui/start");
-        betaTui = await startBetaTui({ projectName: input.projectName, motion: input.motion });
+        betaTui = await startBetaTui({
+          projectName: input.projectName,
+          motion: input.motion,
+          versionChannel: input.versionChannel,
+        });
       } else if (input.tui && !isSilent()) {
         const reason =
           input.yes || input.part?.length || hasConfigBase

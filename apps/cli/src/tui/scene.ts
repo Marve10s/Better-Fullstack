@@ -279,7 +279,7 @@ export class Scene {
     const panelHeight = panel ? panelText.length + 2 : 0;
     const listBottom = layout.footer - 2 - (panelHeight ? panelHeight + 1 : 0);
     let grid: OptionGrid | undefined;
-    if (prompt.kind === "text") this.drawText(prompt, layout, chapterAge, now);
+    if (prompt.kind === "text") this.drawText(prompt, layout, now);
     else grid = this.drawOptions(input, prompt, layout, listBottom, title);
     if (panel) {
       this.canvas.box(3, listBottom + 2, panelWidth, panelHeight, panel.color, panel.title);
@@ -589,14 +589,15 @@ export class Scene {
   private drawText(
     prompt: Extract<TuiPrompt, { kind: "text" }>,
     layout: Layout,
-    age: number,
     now: number,
   ): void {
-    if (age < 300) return;
     const k = this.colors;
-    const { top } = layout;
-    this.canvas.fill(2, top, Math.floor(this.canvas.width / 2), 1, NO_COLOR);
-    const value = prompt.input || prompt.placeholder || "";
+    const { top, leftWidth } = layout;
+    this.canvas.fill(2, top, leftWidth - 2, 1, NO_COLOR);
+    const width = leftWidth - 6;
+    const value = prompt.input
+      ? [...prompt.input].slice(-width).join("")
+      : clip(prompt.placeholder ?? "", width);
     const end = this.canvas.text(3, top, `› ${value}`, prompt.input ? k.acc2 : k.dim);
     if (!this.motion || Math.floor(now / 500) % 2 === 0)
       this.canvas.put(prompt.input ? end : 5, top, "▌", k.acc2);

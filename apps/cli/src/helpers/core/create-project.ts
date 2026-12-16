@@ -43,7 +43,7 @@ export interface CreateProjectOptions {
   manualDb?: boolean;
   yolo?: boolean;
   allowExistingDirectory?: boolean;
-  onScaffoldCheckpoint?: (stage: "before-write" | "committed") => void;
+  onScaffoldCheckpoint?: (stage: "before-write" | "before-commit" | "committed") => void;
 }
 
 export async function createProject(options: ProjectConfig, cliInput: CreateProjectOptions = {}) {
@@ -103,7 +103,7 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
     cliInput.onScaffoldCheckpoint?.("before-write");
     if (cliInput.clearExistingDirectory) {
       if (cliInput.reviewedOverwrite !== undefined) {
-        overwrite = await beginReviewedOverwrite(projectDir);
+        overwrite = await beginReviewedOverwrite(projectDir, cliInput.reviewedOverwrite);
       } else {
         await fs.emptyDir(projectDir);
       }
@@ -145,9 +145,11 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       throw new Error("Failed to record the versioned scaffold manifest");
     }
 
-    cliInput.onScaffoldCheckpoint?.("committed");
+    if (overwrite) await overwrite.verifyBackup();
+    cliInput.onScaffoldCheckpoint?.("before-commit");
     await overwrite?.commit();
     overwrite = undefined;
+    cliInput.onScaffoldCheckpoint?.("committed");
     if (!isSilent()) log.success("Project template successfully scaffolded!");
 
     failureStage = "git_initialization";
@@ -296,13 +298,7 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
     };
   } catch (error) {
     if (overwrite) {
-      try {
-        await overwrite.rollback();
-      } catch (restoreError) {
-        throw new AggregateError([error, restoreError], "Project creation and rollback failed.", {
-          cause: restoreError,
-        });
-      }
+      overwrite.rollback(error);
     } else if (cliInput.reviewedOverwrite === undefined) {
       await rollbackPartialProject(projectDir, dirHadContentBefore);
     }

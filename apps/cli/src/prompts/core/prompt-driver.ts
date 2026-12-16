@@ -17,6 +17,7 @@ export type PromptNavigation = {
 };
 
 export type PromptDriver = {
+  checkpointDecisions?(): () => void;
   select<T>(opts: NavigableSelectOptions<T>, navigation: PromptNavigation): Promise<T | symbol>;
   multiselect<T>(
     opts: NavigableMultiselectOptions<T>,

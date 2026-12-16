@@ -89,3 +89,10 @@ describe("landing card next steps", () => {
     );
   });
 });
+
+test("Convex instructions keep the address across a blank line and stop at unrelated output", () => {
+  const steps = extractNextSteps(
+    "Next steps:\n1. bun run dev\n\nYour project will be available at:\n• Frontend: http://localhost:3000\n\nOther commands",
+  );
+  expect(steps.at(-1)).toBe("• Frontend: http://localhost:3000");
+});

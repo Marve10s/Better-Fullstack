@@ -230,6 +230,7 @@ function liveCommand(decided: Partial<ProjectConfig>): string {
 export function summarize(controller: TuiController): TuiSummary {
   const { decisions, results, phase } = controller;
   const decided = decidedConfig(results, decisions, controller.initialProjectName);
+  if (controller.versionChannel) decided.versionChannel = controller.versionChannel;
   const ecosystem = typeof results.ecosystem === "string" ? results.ecosystem : undefined;
   const progress = chapterProgress({
     ecosystem: ecosystem as Ecosystem | undefined,

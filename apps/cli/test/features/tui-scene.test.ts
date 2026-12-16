@@ -164,3 +164,19 @@ test("a long stack and setup failures leave room for the landing controls", asyn
   controller.handleKey({ name: "return" });
   await done;
 });
+
+test("long paths keep the project name and caret visible", async () => {
+  const controller = new TuiController();
+  const value = "long-directory/".repeat(5) + "my-app";
+  const result = controller.text(
+    { message: "Project path", initialValue: value },
+    { canGoBack: false },
+  );
+  expect(render(controller)).toContain("/my-app▌");
+  controller.handleKey({ name: "return" });
+  expect(await result).toBe(value);
+});
+
+test("the live command includes the version channel supplied on the command line", () => {
+  expect(summarize(new TuiController("app", "beta")).command).toContain("--version-channel beta");
+});

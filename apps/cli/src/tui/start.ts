@@ -37,13 +37,21 @@ export type BetaTuiSession = {
   review(config: ProjectConfig, warnings: string[]): Promise<void>;
   hostsScaffold(config: ProjectConfig, options: { manualDb?: boolean; dryRun?: boolean }): boolean;
   launch(config: ProjectConfig): void;
-  onScaffoldCheckpoint(stage: "before-write" | "committed"): void;
+  onScaffoldCheckpoint(stage: "before-write" | "before-commit" | "committed"): void;
   land(landing: BetaTuiLanding): Promise<void>;
   close(): Promise<void>;
 };
 
 const MIN_WARP_MS = 2400;
-const INTERACTIVE_ADDONS = new Set(["mcp", "skills", "fumadocs", "opentui", "wxt", "ruler", "ultracite"]);
+const INTERACTIVE_ADDONS = new Set([
+  "mcp",
+  "skills",
+  "fumadocs",
+  "opentui",
+  "wxt",
+  "ruler",
+  "ultracite",
+]);
 
 type Write = typeof process.stdout.write;
 
@@ -179,7 +187,11 @@ function motionAllowed(motion: boolean | undefined): boolean {
 }
 
 export async function startBetaTui(
-  options: { projectName?: string; motion?: boolean } = {},
+  options: {
+    projectName?: string;
+    motion?: boolean;
+    versionChannel?: ProjectConfig["versionChannel"];
+  } = {},
 ): Promise<BetaTuiSession | undefined> {
   const support = await withoutFfiWarning(async () => getCurrentTuiSupport());
   if (!support.supported) return fallback(support.reason);
@@ -187,7 +199,7 @@ export async function startBetaTui(
   const dir = await ensureRuntime();
   if (!dir) return undefined;
 
-  const controller = new TuiController(options.projectName);
+  const controller = new TuiController(options.projectName, options.versionChannel);
   let app: TuiApp;
   const motion = motionAllowed(options.motion);
   try {

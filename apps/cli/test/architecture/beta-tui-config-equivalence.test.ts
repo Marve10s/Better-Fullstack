@@ -144,7 +144,8 @@ describe("beta TUI config equivalence", () => {
   }
 
   test("backspace at the standalone frontend picker keeps the wizard open", async () => {
-    const { selectFrontendEcosystem } = await import("@/prompts/ecosystems/multi-ecosystem-composer");
+    const { selectFrontendEcosystem } =
+      await import("@/prompts/ecosystems/multi-ecosystem-composer");
     const { TuiController } = await import("@/tui/controller");
     await runWithContextAsync({ silent: true }, async () => {
       const controller = new TuiController();
@@ -211,5 +212,33 @@ describe("beta TUI config equivalence", () => {
     const arrows = await gatherWithTui(stack);
     const digits = await gatherWithTui(stack, true);
     expect(digits.config).toEqual(arrows.config);
+  });
+});
+
+test("Back from native restarts frontend choices without counting abandoned answers", async () => {
+  const { getFrontendChoice } = await import("@/prompts/architecture/frontend");
+  const { setPromptStep } = await import("@/presentation/context");
+  const { TuiController } = await import("@/tui/controller");
+  await runWithContextAsync({}, async () => {
+    const controller = new TuiController();
+    setPromptDriver(controller);
+    setPromptStep({ key: "frontend", results: {} });
+    const selection = getFrontendChoice();
+    controller.handleKey({ name: "2", sequence: "2" });
+    controller.handleKey({ name: "return" });
+    await Bun.sleep(0);
+    expect(controller.prompt?.message).toBe("Select web framework");
+    controller.handleKey({ name: "return" });
+    await Bun.sleep(0);
+    expect(controller.prompt?.message).toBe("Choose native");
+    controller.handleKey({ name: "backspace" });
+    await Bun.sleep(0);
+    expect(controller.prompt?.message).toBe("Select project type");
+    expect(controller.decisions).toHaveLength(0);
+    controller.handleKey({ name: "return" });
+    await Bun.sleep(0);
+    controller.handleKey({ name: "return" });
+    await selection;
+    expect(controller.decisions).toHaveLength(2);
   });
 });
