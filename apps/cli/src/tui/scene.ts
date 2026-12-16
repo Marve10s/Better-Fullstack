@@ -248,12 +248,17 @@ export class Scene {
 
     this.syncNodes(summary.nodes, layout, now);
     if (phase.kind === "review") {
-      const subtitle = phase.review.warnings.length ? "review warnings before launch" : "everything in place";
+      const subtitle = phase.review.warnings.length
+        ? "review warnings before launch"
+        : "everything in place";
       this.drawChrome(input, layout, "REVIEW", subtitle, chapterAge);
       this.drawReview(input, layout);
       this.drawConstellation(input, layout, now, { pulse: true, hidden: !layout.showHub });
       const moreWarnings = phase.offset + controller.reviewRows < controller.warningRows;
-      this.drawFooter(layout, `⏎ ${moreWarnings ? "more warnings" : "launch"}   ↑↓ scroll   esc cancel`);
+      this.drawFooter(
+        layout,
+        `⏎ ${moreWarnings ? "more warnings" : "launch"}   ↑↓ scroll   esc cancel`,
+      );
       return;
     }
     if (!prompt) {
@@ -570,7 +575,10 @@ export class Scene {
     const lines = [
       ...(highlighted?.hint ? wrap(highlighted.hint, width).slice(0, 2) : []),
       ...summary.compatibility.slice(0, 2).flatMap((line) => wrap(line.text, width).slice(0, 1)),
-      ...wrap(summary.command || "The CLI builds the command once all parts are selected.", width).slice(0, 3),
+      ...wrap(
+        summary.command || "The CLI builds the command once all parts are selected.",
+        width,
+      ).slice(0, 3),
     ];
     return { title: "why", color: k.accDim, lines: lines.map((text) => ({ text, color: k.mute })) };
   }
@@ -1163,15 +1171,13 @@ export class Scene {
     const inner = cardWidth - 6;
     const compact = height < COMPACT_HEIGHT;
     const rows = height - (compact ? 5 : 8);
-    const head: CardLine[] = [
-      ...wrap(landing.stack.join(" · "), inner).map((text) => ({ text, color: k.acc2 })),
-      ...(landing.failures.length > 0
-        ? wrap(
-            `${landing.failures.length} setup step(s) did not finish: ${landing.failures.join(", ")}`,
-            inner,
-          ).map((text) => ({ text, color: k.amber }))
-        : []),
-    ];
+    const summary: CardLine[] = [{ text: landing.stack.join(" · "), color: k.acc2 }];
+    if (landing.failures.length > 0) {
+      summary.push({
+        text: `${landing.failures.length} setup step(s) did not finish: ${landing.failures.join(", ")}`,
+        color: k.amber,
+      });
+    }
     const tail: CardLine[] = [
       ...(landing.tree.length > 0 && !compact
         ? [
@@ -1185,6 +1191,10 @@ export class Scene {
         color: copied ? k.green : k.dim,
       },
     ];
+    const expanded = summary.flatMap(({ text, color }) =>
+      wrap(text, inner).map((line) => ({ text: line, color })),
+    );
+    const head = expanded.length + tail.length + 7 <= rows ? expanded : summary;
     const stepRoom = Math.max(2, rows - head.length - tail.length - 5);
     const shownSteps =
       landing.nextSteps.length > stepRoom

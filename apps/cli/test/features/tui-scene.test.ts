@@ -94,3 +94,34 @@ test("review scrolls to the suffix of a long stack part", async () => {
   controller.handleKey({ name: "return" });
   await reviewed;
 });
+
+test("a long stack and setup failures leave room for the landing controls", async () => {
+  const controller = new TuiController();
+  const done = controller.land({
+    projectName: "app",
+    stack: [
+      "typescript",
+      "tanstack-router",
+      "native-uniwind",
+      "postgres",
+      "better-auth",
+      "hono",
+      "drizzle",
+      "vitest",
+      "react-hook-form",
+      "tailwind",
+      "shadcn-ui",
+    ],
+    tree: [],
+    nextSteps: ["cd app", "bun install", "bun run db:push", "bun run dev"],
+    failures: ["Install dependencies", "Generate database client", "Prepare native workspace"],
+    command: "bun create better-fullstack",
+    elapsedMs: 100,
+  });
+  const screen = render(controller);
+  expect(screen).toContain("3 setup");
+  expect(screen).toContain("exit and print");
+  expect(screen).toContain("copy command");
+  controller.handleKey({ name: "return" });
+  await done;
+});
