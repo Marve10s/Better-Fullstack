@@ -1,10 +1,8 @@
 import { Outlet, HeadContent, Scripts, createRootRoute, Link } from "@tanstack/react-router";
-import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
-import { lazy, Suspense, type ReactNode, useEffect, useSyncExternalStore } from "react";
+import { lazy, Suspense, type ComponentType, type ReactNode, useEffect, useSyncExternalStore } from "react";
 
 import geistSansUrl from "@/assets/fonts/Geist-Variable-latin.woff2";
 import geistMonoUrl from "@/assets/fonts/GeistMono-Variable-latin.woff2";
-import { PageAnalytics } from "@/components/analytics/page-analytics";
 import { Navbar } from "@/components/navbar";
 import Providers from "@/components/providers";
 import {
@@ -57,6 +55,7 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 const themeInitMarkup = { __html: THEME_INIT_SCRIPT };
+const optionalChunkErrors = new WeakSet<Error>();
 const STALE_CHUNK_RELOAD_KEY = "better-fullstack:stale-chunk-reload";
 const STALE_CHUNK_RELOAD_COOLDOWN_MS = 10_000;
 const ERROR_PAGE_TITLE = `Temporarily Unavailable | ${SITE_NAME}`;
@@ -222,11 +221,14 @@ function RootComponent() {
   // A deploy removes the previous build's chunks, so a page opened before it
   // fails to load lazy panels. Reload once to pick up the new build.
   useEffect(() => {
-    const reloadOnStaleChunk = () => {
-      const lastReload = Number(sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY));
-      if (Date.now() - lastReload < STALE_CHUNK_RELOAD_COOLDOWN_MS) return;
-      sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, String(Date.now()));
-      window.location.reload();
+    const reloadOnStaleChunk = ({ payload }: VitePreloadErrorEvent) => {
+      window.setTimeout(() => {
+        if (optionalChunkErrors.has(payload)) return;
+        const lastReload = Number(sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY));
+        if (Date.now() - lastReload < STALE_CHUNK_RELOAD_COOLDOWN_MS) return;
+        sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, String(Date.now()));
+        window.location.reload();
+      }, 0);
     };
     window.addEventListener("vite:preloadError", reloadOnStaleChunk);
     return () => window.removeEventListener("vite:preloadError", reloadOnStaleChunk);
@@ -265,9 +267,12 @@ function RootDocument({ children }: { children: ReactNode }) {
   );
 }
 
-function beforeSendAnalytics(event: BeforeSendEvent) {
-  return isBrowserTelemetryEnabled() ? event : null;
-}
+const PageAnalytics = lazy<ComponentType>(() =>
+  import("@/components/analytics/page-analytics").catch((error: unknown) => {
+    if (error instanceof Error) optionalChunkErrors.add(error);
+    return { default: () => null };
+  }),
+);
 
 function BrowserAnalytics() {
   const enabled = useSyncExternalStore(
@@ -276,9 +281,8 @@ function BrowserAnalytics() {
     () => false,
   );
   return enabled ? (
-    <>
+    <Suspense fallback={null}>
       <PageAnalytics />
-      <Analytics beforeSend={beforeSendAnalytics} />
-    </>
+    </Suspense>
   ) : null;
 }
