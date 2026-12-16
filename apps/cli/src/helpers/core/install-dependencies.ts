@@ -6,7 +6,7 @@ import pc from "picocolors";
 import type { Addons, PackageManager, PythonPackageManager } from "@/types";
 
 import { commandExists } from "@/platform/command-exists";
-import { childStderr } from "@/presentation/context";
+import { childStderr, getPromptDriver } from "@/presentation/context";
 import { classifySetupFailure } from "@/telemetry/analytics";
 
 /**
@@ -80,6 +80,10 @@ export function getInstallRetryArgs(
     : null;
 }
 
+function installSpinner() {
+  return spinner(getPromptDriver() ? { accessible: true } : undefined);
+}
+
 export async function installDependencies({
   projectDir,
   packageManager,
@@ -88,7 +92,7 @@ export async function installDependencies({
   packageManager: PackageManager;
   addons?: Addons[];
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "Install dependencies";
 
   try {
@@ -128,7 +132,7 @@ export async function runCargoBuild({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "Cargo build";
 
   try {
@@ -154,7 +158,7 @@ export async function runDotnetRestore({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "dotnet restore";
 
   try {
@@ -176,7 +180,7 @@ export async function runDotnetRestore({
 }
 
 export async function runUvSync({ projectDir }: { projectDir: string }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "uv sync --extra dev (Python dependencies)";
 
   try {
@@ -206,7 +210,7 @@ export async function runPythonInstall({
 }): Promise<SetupStepResult> {
   if (packageManager === "uv") return runUvSync({ projectDir });
 
-  const s = spinner();
+  const s = installSpinner();
   const step = `${packageManager} install (Python dependencies)`;
 
   try {
@@ -238,7 +242,7 @@ export async function runGoModTidy({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "go mod tidy";
 
   try {
@@ -264,7 +268,7 @@ export async function runMavenTests({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const mvnw = process.platform === "win32" ? "mvnw.cmd" : "./mvnw";
   const step = "Maven tests";
 
@@ -291,7 +295,7 @@ export async function runGradleTests({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const gradlew = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
   const step = "Gradle tests";
 
@@ -318,7 +322,7 @@ export async function runMixCompile({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "mix deps.get / compile";
 
   try {

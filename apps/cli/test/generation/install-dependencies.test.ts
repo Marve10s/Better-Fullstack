@@ -58,6 +58,34 @@ describe("getInstallRetryArgs", () => {
 });
 
 describe("installDependencies", () => {
+  it.skipIf(process.platform === "win32")(
+    "leaves terminal input with the TUI after a failed install",
+    async () => {
+      const script = `
+      import { installDependencies } from "./src/helpers/core/install-dependencies";
+      import { runWithContextAsync, setPromptDriver } from "./src/presentation/context";
+      import { TuiController } from "./src/tui/controller";
+
+      await runWithContextAsync({}, async () => {
+        setPromptDriver(new TuiController());
+        process.stdin.setRawMode(true);
+        process.stdin.resume();
+        const result = await installDependencies({ projectDir: process.execPath, packageManager: "bun" });
+        process.exit(!result.success && process.stdin.isRaw && !process.stdin.isPaused() ? 0 : 1);
+      });
+    `;
+      const child = Bun.spawn([process.execPath, "-e", script], {
+        cwd: path.resolve(import.meta.dir, "../.."),
+        terminal: {},
+      });
+      try {
+        expect(await child.exited).toBe(0);
+      } finally {
+        child.terminal?.close();
+      }
+    },
+  );
+
   it.each([0, 1])("captures and retains child stderr when the child exits %i", async (exitCode) => {
     const notice = "setup command stderr";
     const writes: string[] = [];

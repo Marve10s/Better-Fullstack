@@ -14,6 +14,18 @@ describe("TUI scaffold progress", () => {
     expect(lines.map((line) => line.state)).toEqual(["done", "warn", "error"]);
   });
 
+  test.each(["Running bun install", "Creating a virtual environment and installing with pip"])(
+    "keeps the accessible installer active until completion (%s)",
+    (message) => {
+      let lines = appendProgress([], message);
+      lines = appendProgress(lines, `still working: ${message}\n`);
+      expect(lines).toEqual([{ text: message, state: "active" }]);
+      expect(appendProgress(lines, "Dependencies installed successfully")).toEqual([
+        { text: "Dependencies installed successfully", state: "done" },
+      ]);
+    },
+  );
+
   test("next steps come from the classic post-install output", () => {
     const output = [
       "│",

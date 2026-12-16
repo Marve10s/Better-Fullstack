@@ -6,6 +6,7 @@ const SPINNER_FRAMES = new Set(["◒", "◐", "◓", "◑"]);
 const DONE_MARKS = new Set(["◇", "◆", "●", "✔", "✓", "√"]);
 const WARN_MARKS = new Set(["▲", "⚠"]);
 const ERROR_MARKS = new Set(["■", "✗", "✖"]);
+const INSTALL_START = /^(?:Running |Creating a virtual environment )/;
 const FRAME_CHARS = /^[│┌└├─╭╮╰╯┃|\s]+/;
 
 function settleActive(lines: ProgressLine[], state: ProgressState, text: string): ProgressLine[] {
@@ -24,23 +25,23 @@ export function appendProgress(lines: ProgressLine[], output: string): ProgressL
   let next = lines;
   for (const raw of output.split(/\r\n|\r|\n/)) {
     const line = raw.replace(FRAME_CHARS, "").trim();
-    if (!line) continue;
+    if (!line || line.startsWith("still working: ")) continue;
+    const last = next.at(-1);
     const mark = [...line][0] ?? "";
     const body = line.slice(mark.length).trim();
-    if (SPINNER_FRAMES.has(mark)) {
+    if (INSTALL_START.test(line)) {
+      next = settleActive(next, "active", line);
+    } else if (SPINNER_FRAMES.has(mark)) {
       const text = body.replace(/\.+$/, "");
-      if (!text) continue;
-      const last = next.at(-1);
-      next =
-        last?.state === "active"
-          ? [...next.slice(0, -1), { text, state: "active" }]
-          : [...next, { text, state: "active" }];
+      if (text) next = settleActive(next, "active", text);
     } else if (DONE_MARKS.has(mark) && body) {
       next = settleActive(next, "done", body);
     } else if (WARN_MARKS.has(mark) && body) {
       next = settleActive(next, "warn", body);
     } else if (ERROR_MARKS.has(mark) && body) {
       next = settleActive(next, "error", body);
+    } else if (last?.state === "active" && INSTALL_START.test(last.text)) {
+      next = settleActive(next, "done", line);
     } else {
       next = pushUnique(next, { text: line, state: "done" });
     }
