@@ -1,4 +1,4 @@
-import { isCancel, log, multiselect, select, spinner } from "@clack/prompts";
+import { log, multiselect, select, spinner } from "@clack/prompts";
 import { $ } from "execa";
 import pc from "picocolors";
 
@@ -8,6 +8,7 @@ import { readBtsConfig } from "@/config/bts-config";
 import { runInstallWithRetries } from "@/helpers/addons/retry-install";
 import { shouldSkipExternalCommands } from "@/platform/external-commands";
 import { getPackageRunnerPrefix } from "@/platform/package-runner";
+import { isSetupCancelled } from "@/presentation/context";
 import { canPromptInteractively } from "@/presentation/prompt-environment";
 
 type SkillSource = {
@@ -246,7 +247,7 @@ export async function setupSkills(config: ProjectConfig): Promise<void> {
     initialValue: "project",
   });
 
-  if (isCancel(scope)) {
+  if (isSetupCancelled(scope)) {
     return;
   }
 
@@ -257,7 +258,7 @@ export async function setupSkills(config: ProjectConfig): Promise<void> {
     initialValues: skillOptions.map((option) => option.value),
   });
 
-  if (isCancel(selectedSkills) || selectedSkills.length === 0) {
+  if (isSetupCancelled(selectedSkills) || selectedSkills.length === 0) {
     return;
   }
 
@@ -268,7 +269,7 @@ export async function setupSkills(config: ProjectConfig): Promise<void> {
     initialValues: ["cursor", "claude-code", "github-copilot"],
   });
 
-  if (isCancel(selectedAgents) || selectedAgents.length === 0) {
+  if (isSetupCancelled(selectedAgents) || selectedAgents.length === 0) {
     return;
   }
 

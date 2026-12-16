@@ -4,7 +4,7 @@ import { log } from "@clack/prompts";
 
 import { DEFAULT_CONFIG } from "@/constants";
 import { isFrontendAllowedWithBackend } from "@/config/compatibility-rules";
-import { isFirstPrompt } from "@/presentation/context";
+import { getPromptDriver, isFirstPrompt } from "@/presentation/context";
 import { exitCancelled, exitWithError } from "@/presentation/errors";
 import { canPromptInteractively } from "@/presentation/prompt-environment";
 import type { PromptMultiResolution, PromptOption } from "@/prompts/core/prompt-contract";
@@ -200,7 +200,9 @@ export async function getFrontendChoice(
       : []),
   ];
 
+  const restart = getPromptDriver()?.checkpointDecisions?.();
   while (true) {
+    restart?.();
     const wasFirstPrompt = isFirstPrompt();
 
     const frontendTypes = await navigableMultiselect({

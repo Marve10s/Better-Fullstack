@@ -10,6 +10,7 @@ import type { ProjectConfig } from "@/types";
 import { commandExists } from "@/platform/command-exists";
 import { addEnvVariablesToFile, type EnvVariable } from "@/platform/env-utils";
 import { exitCancelled } from "@/presentation/errors";
+import { isSetupCancelled } from "@/presentation/context";
 import { canPromptInteractively } from "@/presentation/prompt-environment";
 
 type MongoDBConfig = {
@@ -62,7 +63,7 @@ async function initMongoDBAtlas(serverDir: string) {
       },
     });
 
-    if (isCancel(connectionString)) {
+    if (isSetupCancelled(connectionString)) {
       cancel("MongoDB setup cancelled");
       return null;
     }

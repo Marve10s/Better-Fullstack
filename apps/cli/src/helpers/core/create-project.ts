@@ -31,15 +31,19 @@ import {
   recordScaffoldManifest,
 } from "@/lifecycle/scaffold-manifest";
 import { formatProject } from "@/platform/file-formatter";
-import { isSilent } from "@/presentation/context";
+import { childStderr, isSilent, withSetupCancellation } from "@/presentation/context";
+import { exitCancelled, UserCancelledError } from "@/presentation/errors";
+import { beginReviewedOverwrite, overwriteFingerprint } from "@/project/project-directory";
 import { ProjectCreationError, type CreationStage } from "@/telemetry/creation-failure";
 import { getStandaloneBackendEcosystem, isToolingOverlayOnly, type ProjectConfig } from "@/types";
 
 export interface CreateProjectOptions {
   clearExistingDirectory?: boolean;
+  reviewedOverwrite?: string;
   manualDb?: boolean;
   yolo?: boolean;
   allowExistingDirectory?: boolean;
+  onScaffoldCheckpoint?: (stage: "before-write" | "before-commit" | "committed") => void;
 }
 
 export async function createProject(options: ProjectConfig, cliInput: CreateProjectOptions = {}) {
@@ -63,6 +67,7 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
   }
 
   let failureStage: CreationStage = "directory_preparation";
+  let overwrite: Awaited<ReturnType<typeof beginReviewedOverwrite>> | undefined;
   try {
     await fs.ensureDir(projectDir);
     failureStage = "generation";
@@ -88,7 +93,21 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
     }
 
     failureStage = "file_write";
-    if (cliInput.clearExistingDirectory) await fs.emptyDir(projectDir);
+    if (
+      cliInput.clearExistingDirectory &&
+      cliInput.reviewedOverwrite !== undefined &&
+      (await overwriteFingerprint(projectDir)) !== cliInput.reviewedOverwrite
+    ) {
+      throw new Error("The destination changed since overwrite was selected. Review it and retry.");
+    }
+    cliInput.onScaffoldCheckpoint?.("before-write");
+    if (cliInput.clearExistingDirectory) {
+      if (cliInput.reviewedOverwrite !== undefined) {
+        overwrite = await beginReviewedOverwrite(projectDir, cliInput.reviewedOverwrite);
+      } else {
+        await fs.emptyDir(projectDir);
+      }
+    }
     await writeTreeToFilesystem(result.tree, projectDir);
     failureStage = "project_configuration";
     if (await fs.pathExists(path.join(projectDir, "package.json"))) {
@@ -96,14 +115,18 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       await ensurePackageManagerProjectFiles(projectDir, options.packageManager);
     }
 
-    if (!isConvex && options.database !== "none") {
-      const dbResult = await setupDatabase(options, cliInput);
-      if (dbResult && !dbResult.success) setupFailures.push(dbResult);
-    }
+    const setup = async () => {
+      if (!isConvex && options.database !== "none") {
+        const dbResult = await setupDatabase(options, cliInput);
+        if (dbResult && !dbResult.success) setupFailures.push(dbResult);
+      }
 
-    if (options.addons.length > 0 && options.addons[0] !== "none") {
-      addonWarnings = await setupAddons(options);
-    }
+      if (options.addons.length > 0 && options.addons[0] !== "none") {
+        addonWarnings = await setupAddons(options);
+      }
+    };
+    if (overwrite) await withSetupCancellation(exitCancelled, setup);
+    else await setup();
 
     await applyDependencyVersionChannel(projectDir, options.versionChannel);
 
@@ -126,6 +149,11 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       throw new Error("Failed to record the versioned scaffold manifest");
     }
 
+    if (overwrite) await overwrite.verifyBackup();
+    cliInput.onScaffoldCheckpoint?.("before-commit");
+    await overwrite?.commit();
+    overwrite = undefined;
+    cliInput.onScaffoldCheckpoint?.("committed");
     if (!isSilent()) log.success("Project template successfully scaffolded!");
 
     failureStage = "git_initialization";
@@ -151,7 +179,7 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
         }
         try {
           if (!isSilent()) log.step(`Preparing ${task.label} (${task.path})`);
-          await $({ cwd: projectDir, stderr: ["inherit", "pipe"] })`bash -c ${task.setup}`;
+          await $({ cwd: projectDir, stderr: childStderr() })`bash -c ${task.setup}`;
         } catch (error) {
           setupFailures.push({
             step: `Prepare ${task.label}`,
@@ -273,7 +301,12 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       }),
     };
   } catch (error) {
-    await rollbackPartialProject(projectDir, dirHadContentBefore);
+    if (overwrite) {
+      overwrite.rollback(error);
+    } else if (cliInput.reviewedOverwrite === undefined) {
+      await rollbackPartialProject(projectDir, dirHadContentBefore);
+    }
+    if (error instanceof UserCancelledError) throw error;
     if (error instanceof Error) {
       if (!isSilent()) console.error(error.stack);
       throw new ProjectCreationError(

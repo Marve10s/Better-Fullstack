@@ -489,6 +489,7 @@ export function getDefaultPromptValue(key: ConfigPromptKey): unknown {
 
 export async function getConfigScopeChoice(): Promise<ConfigScope | symbol> {
   const response = await navigableSelect<ConfigScope>({
+    stepKey: "configScope",
     message: "How much do you want to configure?",
     options: [
       {
@@ -523,6 +524,7 @@ export async function getConfigSectionsChoice(
     (section) => !availableSectionIds || availableSectionIds.includes(section.id),
   );
   const response = await navigableMultiselect<string>({
+    stepKey: "configSections",
     message: `Which sections do you want to configure? ${pc.dim("(essentials are always included)")}`,
     options: sections.map((section) => ({
       value: section.id,

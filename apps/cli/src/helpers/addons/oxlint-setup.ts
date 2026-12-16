@@ -7,7 +7,7 @@ import type { PackageManager } from "@/types";
 
 import { addPackageDependency } from "@/platform/add-package-deps";
 import { getPackageExecutionArgs } from "@/platform/package-runner";
-import { isSilent } from "@/presentation/context";
+import { getPromptDriver, isSilent } from "@/presentation/context";
 
 export async function setupOxlint(projectDir: string, packageManager: PackageManager) {
   await addPackageDependency({
@@ -27,7 +27,7 @@ export async function setupOxlint(projectDir: string, packageManager: PackageMan
     await fs.writeJson(packageJsonPath, packageJson, { spaces: 2 });
   }
 
-  const s = isSilent() ? undefined : spinner();
+  const s = isSilent() ? undefined : spinner(getPromptDriver() ? { accessible: true } : undefined);
 
   s?.start("Initializing oxlint and oxfmt...");
   if (!(await fs.pathExists(path.join(projectDir, ".oxlintrc.json")))) {

@@ -1,4 +1,4 @@
-import { isCancel, log, select, spinner } from "@clack/prompts";
+import { log, select, spinner } from "@clack/prompts";
 import { consola } from "consola";
 import { $ } from "execa";
 import fs from "fs-extra";
@@ -9,6 +9,7 @@ import type { PackageManager, ProjectConfig } from "@/types";
 
 import { addEnvVariablesToFile, type EnvVariable } from "@/platform/env-utils";
 import { getPackageExecutionArgs } from "@/platform/package-runner";
+import { isSetupCancelled } from "@/presentation/context";
 import { canPromptInteractively } from "@/presentation/prompt-environment";
 
 type PrismaConfig = {
@@ -47,7 +48,7 @@ async function setupWithCreateDb(serverDir: string, packageManager: PackageManag
         })
       : "ap-southeast-1";
 
-    if (isCancel(selectedRegion)) return null;
+    if (isSetupCancelled(selectedRegion)) return null;
 
     const createDbArgs = getPackageExecutionArgs(
       packageManager,
@@ -166,7 +167,7 @@ export async function setupPrismaPostgres(
       initialValue: "auto",
     });
 
-    if (isCancel(setupMode)) return;
+    if (isSetupCancelled(setupMode)) return;
 
     if (setupMode === "manual") {
       await writeEnvFile(projectDir, backend);

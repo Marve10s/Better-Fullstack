@@ -6,6 +6,7 @@ import fs from "fs-extra";
 import path from "node:path";
 import pc from "picocolors";
 
+import type { BetaTuiSession } from "@/tui/start";
 import type {
   Addons,
   CreateInput,
@@ -41,7 +42,11 @@ import {
   assertGeneratedVerificationComplete,
   runGeneratedChecks,
 } from "@/project/generated-checks";
-import { handleDirectoryConflict, setupProjectDirectory } from "@/project/project-directory";
+import {
+  handleDirectoryConflict,
+  overwriteFingerprint,
+  setupProjectDirectory,
+} from "@/project/project-directory";
 import { addToHistory } from "@/project/project-history";
 import { gatherConfig } from "@/prompts/core/config-prompts";
 import { isCancel, isGoBack, navigableSelect } from "@/prompts/core/navigable";
@@ -126,6 +131,8 @@ const NON_STACK_CREATE_OPTION_KEYS = new Set([
   "directoryConflict",
   "renderTitle",
   "disableAnalytics",
+  "tui",
+  "motion",
 ]);
 
 const CREATE_STACK_FLAG_KEYS = new Set(
@@ -186,7 +193,7 @@ async function showBuilderRecommendationPrompt() {
     "Prefer a visual builder?",
   );
 
-  const response = await navigableSelect<"open" | "continue">({
+  const response = await navigableSelect<"open" | "continue" | "tui">({
     message: "How would you like to continue?",
     options: [
       {
@@ -197,6 +204,11 @@ async function showBuilderRecommendationPrompt() {
       {
         value: "continue",
         label: "Continue in the CLI",
+      },
+      {
+        value: "tui",
+        label: "Try the new full-screen TUI (beta)",
+        hint: "downloads the TUI runtime once",
       },
     ],
     initialValue: "open",
@@ -215,7 +227,18 @@ async function showBuilderRecommendationPrompt() {
     return "opened" as const;
   }
 
-  return "continue" as const;
+  return response;
+}
+
+export function shouldStartBetaTui(
+  input: Pick<CreateInput, "yes" | "part"> & { tui?: boolean },
+  hasConfigBase: boolean,
+  builderChoice: string | undefined,
+  environment?: Parameters<typeof canPromptInteractively>[0],
+): boolean {
+  if (!input.tui && builderChoice !== "tui") return false;
+  if (input.yes || input.part?.length || hasConfigBase) return false;
+  return canPromptInteractively(environment);
 }
 
 function getYesBaseConfig(flagConfig: Partial<ProjectConfig>): ProjectConfig {
@@ -456,6 +479,8 @@ export async function createProjectHandler(
     fromHistory?: number;
     config?: string;
     presetOptions?: PresetOptionSelection;
+    tui?: boolean;
+    motion?: boolean;
   },
   options: CreateHandlerOptions = {},
 ) {
@@ -471,6 +496,7 @@ export async function createProjectHandler(
         : "cli-interactive";
     let failureStage: CreationStage = "configuration";
     let failureConfig: Partial<ProjectConfig> | Record<string, unknown> = input;
+    let betaTui: BetaTuiSession | undefined;
 
     try {
       if (!isSilent() && input.renderTitle !== false) {
@@ -486,7 +512,9 @@ export async function createProjectHandler(
 
       const configBase = await resolveCreateConfigBase(input);
       const hasConfigBase = configBase !== undefined;
+      let builderChoice: Awaited<ReturnType<typeof showBuilderRecommendationPrompt>> | undefined;
       if (
+        !input.tui &&
         shouldShowBuilderRecommendationPrompt({
           input,
           hasConfigBase,
@@ -497,8 +525,22 @@ export async function createProjectHandler(
           },
         })
       ) {
-        const builderChoice = await showBuilderRecommendationPrompt();
+        builderChoice = await showBuilderRecommendationPrompt();
         if (builderChoice === "opened") return;
+      }
+      if (shouldStartBetaTui(input, hasConfigBase, builderChoice)) {
+        const { startBetaTui } = await import("@/tui/start");
+        betaTui = await startBetaTui({
+          projectName: input.projectName,
+          motion: input.motion,
+          versionChannel: input.versionChannel,
+        });
+      } else if (input.tui && !isSilent()) {
+        const reason =
+          input.yes || input.part?.length || hasConfigBase
+            ? "The beta TUI cannot be combined with --yes, --part, --config, or --from-history."
+            : "The beta TUI is not available in this terminal.";
+        log.warn(`${reason} Continuing in the classic CLI.`);
       }
 
       if (hasConfigBase && !isSilent()) {
@@ -562,6 +604,7 @@ export async function createProjectHandler(
       let finalResolvedPath: string;
       let finalBaseName: string;
       let shouldClearDirectory = false;
+      let reviewedOverwrite: string | undefined;
 
       if (input.dryRun) {
         finalBaseName = path.basename(currentPathInput);
@@ -789,6 +832,9 @@ export async function createProjectHandler(
         finalResolvedPath = setupResult.finalResolvedPath;
         finalBaseName = setupResult.finalBaseName;
         currentPathInput = finalPathInput;
+        if (betaTui && shouldClearDirectory) {
+          reviewedOverwrite = await overwriteFingerprint(finalResolvedPath);
+        }
       }
 
       failureStage = "configuration";
@@ -933,6 +979,27 @@ export async function createProjectHandler(
         displayPreflightWarnings(preflight);
       }
 
+      if (betaTui) {
+        const warnings = preflight.warnings.map((warning) => {
+          const value = Array.isArray(warning.selectedValue)
+            ? warning.selectedValue.join(", ")
+            : warning.selectedValue;
+          return `No template for ${warning.featureDisplayName} (${value}). ${warning.reason}`;
+        });
+        if (shouldClearDirectory) warnings.unshift(`Overwrite all files in ${config.projectDir}`);
+        await betaTui.review(config, warnings);
+        if (
+          betaTui.hostsScaffold(config, {
+            manualDb: cliInput.manualDb ?? input.manualDb,
+            dryRun: input.dryRun,
+          })
+        ) {
+          betaTui.launch(config);
+        } else {
+          await betaTui.close();
+        }
+      }
+
       if (input.dryRun) {
         failureStage = "generation";
         const { generateVirtualProject, EMBEDDED_TEMPLATES } =
@@ -1023,7 +1090,9 @@ export async function createProjectHandler(
 
       failureStage = "directory_preparation";
       const createResult = await createProject(config, {
+        onScaffoldCheckpoint: betaTui?.onScaffoldCheckpoint,
         clearExistingDirectory: shouldClearDirectory,
+        reviewedOverwrite,
         manualDb: cliInput.manualDb ?? input.manualDb,
         yolo: cliInput.yolo,
       });
@@ -1098,6 +1167,13 @@ export async function createProjectHandler(
         }
       }
 
+      await betaTui?.land({
+        config,
+        elapsedMs: elapsedTimeMs,
+        reproducibleCommand,
+        setupFailures: setupFailures.map((failure) => failure.step),
+      });
+
       return {
         success: true,
         projectConfig: config,
@@ -1152,6 +1228,8 @@ export async function createProjectHandler(
         throw error;
       }
       throw error;
+    } finally {
+      await betaTui?.close();
     }
   });
 }

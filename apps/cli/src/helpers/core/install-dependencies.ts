@@ -6,6 +6,7 @@ import pc from "picocolors";
 import type { Addons, PackageManager, PythonPackageManager } from "@/types";
 
 import { commandExists } from "@/platform/command-exists";
+import { childStderr, getPromptDriver } from "@/presentation/context";
 import { classifySetupFailure } from "@/telemetry/analytics";
 
 /**
@@ -79,6 +80,10 @@ export function getInstallRetryArgs(
     : null;
 }
 
+function installSpinner() {
+  return spinner(getPromptDriver() ? { accessible: true } : undefined);
+}
+
 export async function installDependencies({
   projectDir,
   packageManager,
@@ -87,7 +92,7 @@ export async function installDependencies({
   packageManager: PackageManager;
   addons?: Addons[];
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "Install dependencies";
 
   try {
@@ -101,7 +106,7 @@ export async function installDependencies({
           ...process.env,
           ...getInstallEnvironment(packageManager),
         },
-        stderr: ["inherit", "pipe"],
+        stderr: childStderr(),
       })`${packageManager} ${args}`;
 
     try {
@@ -127,7 +132,7 @@ export async function runCargoBuild({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "Cargo build";
 
   try {
@@ -135,7 +140,7 @@ export async function runCargoBuild({
 
     await $({
       cwd: projectDir,
-      stderr: ["inherit", "pipe"],
+      stderr: childStderr(),
     })`cargo build`;
 
     s.stop("Cargo build completed");
@@ -153,7 +158,7 @@ export async function runDotnetRestore({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "dotnet restore";
 
   try {
@@ -161,7 +166,7 @@ export async function runDotnetRestore({
 
     await $({
       cwd: projectDir,
-      stderr: ["inherit", "pipe"],
+      stderr: childStderr(),
     })`dotnet restore`;
 
     s.stop(".NET dependencies restored successfully");
@@ -175,7 +180,7 @@ export async function runDotnetRestore({
 }
 
 export async function runUvSync({ projectDir }: { projectDir: string }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "uv sync --extra dev (Python dependencies)";
 
   try {
@@ -183,7 +188,7 @@ export async function runUvSync({ projectDir }: { projectDir: string }): Promise
 
     await $({
       cwd: projectDir,
-      stderr: ["inherit", "pipe"],
+      stderr: childStderr(),
     })`uv sync --extra dev`;
 
     s.stop("Python dependencies installed successfully");
@@ -205,21 +210,21 @@ export async function runPythonInstall({
 }): Promise<SetupStepResult> {
   if (packageManager === "uv") return runUvSync({ projectDir });
 
-  const s = spinner();
+  const s = installSpinner();
   const step = `${packageManager} install (Python dependencies)`;
 
   try {
     if (packageManager === "poetry") {
       s.start("Running poetry install...");
-      await $({ cwd: projectDir, stderr: ["inherit", "pipe"] })`poetry install --extras dev`;
+      await $({ cwd: projectDir, stderr: childStderr() })`poetry install --extras dev`;
     } else {
       s.start("Creating a virtual environment and installing with pip...");
       const python = (await commandExists("python")) ? "python" : "python3";
-      await $({ cwd: projectDir, stderr: ["inherit", "pipe"] })`${python} -m venv .venv`;
+      await $({ cwd: projectDir, stderr: childStderr() })`${python} -m venv .venv`;
       const pip = process.platform === "win32" ? ".venv/Scripts/pip.exe" : ".venv/bin/pip";
       // Include the dev extra: pytest and the selected quality tools live there,
       // and the printed next-step commands advertise them.
-      await $({ cwd: projectDir, stderr: ["inherit", "pipe"] })`${pip} install -e .[dev]`;
+      await $({ cwd: projectDir, stderr: childStderr() })`${pip} install -e .[dev]`;
     }
 
     s.stop("Python dependencies installed successfully");
@@ -237,7 +242,7 @@ export async function runGoModTidy({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "go mod tidy";
 
   try {
@@ -245,7 +250,7 @@ export async function runGoModTidy({
 
     await $({
       cwd: projectDir,
-      stderr: ["inherit", "pipe"],
+      stderr: childStderr(),
     })`go mod tidy`;
 
     s.stop("Go dependencies installed successfully");
@@ -263,7 +268,7 @@ export async function runMavenTests({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const mvnw = process.platform === "win32" ? "mvnw.cmd" : "./mvnw";
   const step = "Maven tests";
 
@@ -272,7 +277,7 @@ export async function runMavenTests({
 
     await $({
       cwd: projectDir,
-      stderr: ["inherit", "pipe"],
+      stderr: childStderr(),
     })`${mvnw} test`;
 
     s.stop("Maven tests completed");
@@ -290,7 +295,7 @@ export async function runGradleTests({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const gradlew = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
   const step = "Gradle tests";
 
@@ -299,7 +304,7 @@ export async function runGradleTests({
 
     await $({
       cwd: projectDir,
-      stderr: ["inherit", "pipe"],
+      stderr: childStderr(),
     })`${gradlew} test`;
 
     s.stop("Gradle tests completed");
@@ -317,7 +322,7 @@ export async function runMixCompile({
 }: {
   projectDir: string;
 }): Promise<SetupStepResult> {
-  const s = spinner();
+  const s = installSpinner();
   const step = "mix deps.get / compile";
 
   try {
@@ -325,12 +330,12 @@ export async function runMixCompile({
 
     await $({
       cwd: projectDir,
-      stderr: ["inherit", "pipe"],
+      stderr: childStderr(),
     })`mix deps.get`;
 
     await $({
       cwd: projectDir,
-      stderr: ["inherit", "pipe"],
+      stderr: childStderr(),
     })`mix compile`;
 
     s.stop("Elixir dependencies installed and project compiled");
@@ -358,7 +363,7 @@ export async function runShardsInstall({
     };
   }
   try {
-    await $({ cwd: projectDir, stderr: ["inherit", "pipe"] })`shards install`;
+    await $({ cwd: projectDir, stderr: childStderr() })`shards install`;
     return { step, success: true };
   } catch (error) {
     return toStepFailure(step, error, toErrorMessage(error));
@@ -372,7 +377,7 @@ export async function runBundleInstall({
 }): Promise<SetupStepResult> {
   const step = "bundle install";
   try {
-    await $({ cwd: projectDir, stderr: ["inherit", "pipe"] })`bundle install`;
+    await $({ cwd: projectDir, stderr: childStderr() })`bundle install`;
     return { step, success: true };
   } catch (error) {
     return toStepFailure(step, error, toErrorMessage(error));
@@ -386,7 +391,7 @@ export async function runComposerInstall({
 }): Promise<SetupStepResult> {
   const step = "composer install";
   try {
-    await $({ cwd: projectDir, stderr: ["inherit", "pipe"] })`composer install --no-interaction`;
+    await $({ cwd: projectDir, stderr: childStderr() })`composer install --no-interaction`;
     return { step, success: true };
   } catch (error) {
     return toStepFailure(step, error, toErrorMessage(error));
