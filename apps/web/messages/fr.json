@@ -531,6 +531,7 @@
   "docsCliSummaryPythonPythonCaching": "Mise en cache Python.",
   "docsCliSummaryPythonPythonRealtime": "Communication en temps réel Python.",
   "docsCliSummaryPythonPythonObservability": "Observabilité Python.",
+  "docsCliSummaryPythonPythonLogging": "Bibliothèque de journalisation pour Python.",
   "docsCliSummaryPythonPythonCli": "Outils CLI Python.",
   "docsCliSummaryPythonPythonCloudSdk": "SDK cloud Python.",
   "docsCliSummaryPythonPythonHttpClient": "Client HTTP Python.",

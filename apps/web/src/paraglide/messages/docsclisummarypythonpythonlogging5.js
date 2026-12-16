@@ -5,33 +5,7 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 
 /** @typedef {{}} Docsclisummarypythonpythonlogging5Inputs */
 
-const en_docsclisummarypythonpythonlogging5 = /** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Python logging library.`)
-};
 
-/** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */
-const es_docsclisummarypythonpythonlogging5 = en_docsclisummarypythonpythonlogging5;
-
-/** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */
-const zh_docsclisummarypythonpythonlogging5 = en_docsclisummarypythonpythonlogging5;
-
-/** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */
-const ja_docsclisummarypythonpythonlogging5 = en_docsclisummarypythonpythonlogging5;
-
-/** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */
-const ko_docsclisummarypythonpythonlogging5 = en_docsclisummarypythonpythonlogging5;
-
-/** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */
-const zh_hant1_docsclisummarypythonpythonlogging5 = zh_docsclisummarypythonpythonlogging5;
-
-/** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */
-const de_docsclisummarypythonpythonlogging5 = en_docsclisummarypythonpythonlogging5;
-
-/** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */
-const fr_docsclisummarypythonpythonlogging5 = en_docsclisummarypythonpythonlogging5;
-
-/** @type {(inputs: Docsclisummarypythonpythonlogging5Inputs) => LocalizedString} */
-const uk_docsclisummarypythonpythonlogging5 = en_docsclisummarypythonpythonlogging5;
 
 /**
 * | output |
@@ -43,15 +17,16 @@ const uk_docsclisummarypythonpythonlogging5 = en_docsclisummarypythonpythonloggi
 * @returns {LocalizedString}
 */
 const docsclisummarypythonpythonlogging5 = /** @type {((inputs?: Docsclisummarypythonpythonlogging5Inputs, options?: { locale?: "en" | "es" | "zh" | "ja" | "ko" | "zh-Hant" | "de" | "fr" | "uk" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docsclisummarypythonpythonlogging5Inputs, { locale?: "en" | "es" | "zh" | "ja" | "ko" | "zh-Hant" | "de" | "fr" | "uk" }, {}>} */ ((inputs = {}, options = {}) => {
+	void inputs;
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "es") return es_docsclisummarypythonpythonlogging5(inputs)
-	if (locale === "zh") return zh_docsclisummarypythonpythonlogging5(inputs)
-	if (locale === "ja") return ja_docsclisummarypythonpythonlogging5(inputs)
-	if (locale === "ko") return ko_docsclisummarypythonpythonlogging5(inputs)
-	if (locale === "zh-Hant") return zh_hant1_docsclisummarypythonpythonlogging5(inputs)
-	if (locale === "de") return de_docsclisummarypythonpythonlogging5(inputs)
-	if (locale === "fr") return fr_docsclisummarypythonpythonlogging5(inputs)
-	if (locale === "uk") return uk_docsclisummarypythonpythonlogging5(inputs)
+	if (locale === "es") return /** @type {LocalizedString} */ ("Biblioteca de registro de eventos para Python.")
+	if (locale === "zh") return /** @type {LocalizedString} */ ("Python 日志库。")
+	if (locale === "ja") return /** @type {LocalizedString} */ ("Python のロギングライブラリ。")
+	if (locale === "ko") return /** @type {LocalizedString} */ ("Python 로깅 라이브러리.")
+	if (locale === "zh-Hant") return /** @type {LocalizedString} */ ("Python 日誌函式庫。")
+	if (locale === "de") return /** @type {LocalizedString} */ ("Protokollierungsbibliothek für Python.")
+	if (locale === "fr") return /** @type {LocalizedString} */ ("Bibliothèque de journalisation pour Python.")
+	if (locale === "uk") return /** @type {LocalizedString} */ ("Бібліотека журналювання для Python.")
 	return /** @type {LocalizedString} */ ("Python logging library.")
 });
 export { docsclisummarypythonpythonlogging5 as "docsCliSummaryPythonPythonLogging" }
