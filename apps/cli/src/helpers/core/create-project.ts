@@ -31,8 +31,8 @@ import {
   recordScaffoldManifest,
 } from "@/lifecycle/scaffold-manifest";
 import { formatProject } from "@/platform/file-formatter";
-import { childStderr, isSilent } from "@/presentation/context";
-import { UserCancelledError } from "@/presentation/errors";
+import { childStderr, isSilent, withSetupCancellation } from "@/presentation/context";
+import { exitCancelled, UserCancelledError } from "@/presentation/errors";
 import { beginReviewedOverwrite, overwriteFingerprint } from "@/project/project-directory";
 import { ProjectCreationError, type CreationStage } from "@/telemetry/creation-failure";
 import { getStandaloneBackendEcosystem, isToolingOverlayOnly, type ProjectConfig } from "@/types";
@@ -115,14 +115,18 @@ export async function createProject(options: ProjectConfig, cliInput: CreateProj
       await ensurePackageManagerProjectFiles(projectDir, options.packageManager);
     }
 
-    if (!isConvex && options.database !== "none") {
-      const dbResult = await setupDatabase(options, cliInput);
-      if (dbResult && !dbResult.success) setupFailures.push(dbResult);
-    }
+    const setup = async () => {
+      if (!isConvex && options.database !== "none") {
+        const dbResult = await setupDatabase(options, cliInput);
+        if (dbResult && !dbResult.success) setupFailures.push(dbResult);
+      }
 
-    if (options.addons.length > 0 && options.addons[0] !== "none") {
-      addonWarnings = await setupAddons(options);
-    }
+      if (options.addons.length > 0 && options.addons[0] !== "none") {
+        addonWarnings = await setupAddons(options);
+      }
+    };
+    if (overwrite) await withSetupCancellation(exitCancelled, setup);
+    else await setup();
 
     await applyDependencyVersionChannel(projectDir, options.versionChannel);
 

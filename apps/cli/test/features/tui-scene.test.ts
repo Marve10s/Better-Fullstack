@@ -180,3 +180,40 @@ test("long paths keep the project name and caret visible", async () => {
 test("the live command includes the version channel supplied on the command line", () => {
   expect(summarize(new TuiController("app", "beta")).command).toContain("--version-channel beta");
 });
+
+test("the Convex frontend address survives landing card truncation at 24 rows", async () => {
+  const controller = new TuiController();
+  const done = controller.land({
+    projectName: "app",
+    stack: ["typescript", "next", "convex"],
+    tree: ["apps", "packages"],
+    nextSteps: [
+      "cd app",
+      "bun install",
+      "bun run dev:setup",
+      "(this will guide you through Convex project setup)",
+      "Copy environment variables from",
+      "packages/backend/.env.local to apps/*/.env",
+      "bun run dev",
+      "Your project will be available at:",
+      "• Frontend: http://localhost:3000",
+    ],
+    failures: [],
+    command: "bun create better-fullstack",
+    elapsedMs: 100,
+  });
+  const scene = new Scene(false, 0);
+  scene.render({
+    controller,
+    summary: summarize(controller),
+    width: 80,
+    height: 24,
+    iconMode: "plain",
+    now: 2000,
+  });
+  const screen = String.fromCodePoint(...scene.canvas.chars);
+  expect(screen).toContain("http://localhost:3000");
+  expect(screen).toContain("exit and print");
+  controller.handleKey({ name: "return" });
+  await done;
+});

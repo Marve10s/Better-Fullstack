@@ -1,3 +1,4 @@
+import { isCancel } from "@clack/prompts";
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import type { PromptDriver, PromptStep } from "@/prompts/core/prompt-driver";
@@ -13,6 +14,7 @@ type CLIContext = {
   silent: boolean;
   promptDriver?: PromptDriver;
   outputCaptured?: boolean;
+  onSetupCancel?: () => never;
 };
 
 const cliStorage = new AsyncLocalStorage<CLIContext>();
@@ -37,6 +39,16 @@ function getContext(): CLIContext {
 
 function tryGetContext(): CLIContext | undefined {
   return cliStorage.getStore();
+}
+
+export function withSetupCancellation<T>(onSetupCancel: () => never, setup: () => T) {
+  return cliStorage.run({ ...getContext(), onSetupCancel }, setup);
+}
+
+export function isSetupCancelled(value: unknown): value is symbol {
+  if (!isCancel(value)) return false;
+  tryGetContext()?.onSetupCancel?.();
+  return true;
 }
 
 export function isSilent(): boolean {

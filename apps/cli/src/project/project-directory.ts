@@ -71,8 +71,8 @@ export async function beginReviewedOverwrite(projectDir: string, reviewed: strin
   function restoreOnExit() {
     try {
       restore();
-    } catch {
-      fs.writeSync(2, recoveryMessage + "\n");
+    } catch (error) {
+      fs.writeSync(2, `${recoveryMessage} ${String(error)}\n`);
     }
   }
   function rollback(error: unknown) {

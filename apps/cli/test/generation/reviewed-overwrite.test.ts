@@ -148,3 +148,56 @@ test("a setup prompt exiting the process restores the reviewed project", async (
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test.skipIf(process.platform === "win32")(
+  "Ctrl+C at Prisma setup cancels the overwrite",
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), "bfs-review-"));
+    const projectDir = join(root, "example");
+    try {
+      await mkdir(projectDir);
+      await writeFile(join(projectDir, "original.txt"), "original");
+      const script = `
+      import { getDefaultConfig } from "./src/constants";
+      import { createProject } from "./src/helpers/core/create-project";
+      import { overwriteFingerprint } from "./src/project/project-directory";
+      const projectDir = process.env.PROJECT_DIR;
+      const config = {
+        ...getDefaultConfig(), projectDir, projectName: "example", relativePath: "example",
+        git: false, install: false, addons: [], database: "postgres", orm: "prisma",
+        dbSetup: "prisma-postgres", auth: "none", frontend: ["none"], api: "none",
+      };
+      await createProject(config, {
+        clearExistingDirectory: true, reviewedOverwrite: await overwriteFingerprint(projectDir),
+      });
+    `;
+      let output = "";
+      let cancelled = false;
+      const child = Bun.spawn([process.execPath, "-e", script], {
+        cwd: join(import.meta.dir, "../.."),
+        env: { ...process.env, CI: "false", PROJECT_DIR: projectDir },
+        terminal: {
+          data(terminal, data) {
+            output += new TextDecoder().decode(data);
+            if (!cancelled && output.includes("Prisma Postgres setup: choose mode")) {
+              cancelled = true;
+              terminal.write("\x03");
+            }
+          },
+        },
+      });
+      const timeout = setTimeout(() => child.kill(), 8000);
+      try {
+        expect(await child.exited).toBe(1);
+        expect(cancelled).toBe(true);
+        expect(await readFile(join(projectDir, "original.txt"), "utf8")).toBe("original");
+      } finally {
+        clearTimeout(timeout);
+        child.terminal?.close();
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+  10000,
+);

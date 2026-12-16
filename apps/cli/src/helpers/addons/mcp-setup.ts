@@ -1,4 +1,4 @@
-import { isCancel, log, multiselect, select, spinner } from "@clack/prompts";
+import { log, multiselect, select, spinner } from "@clack/prompts";
 import { $ } from "execa";
 import pc from "picocolors";
 
@@ -7,6 +7,7 @@ import type { ProjectConfig } from "@/types";
 import { runInstallWithRetries } from "@/helpers/addons/retry-install";
 import { shouldSkipExternalCommands } from "@/platform/external-commands";
 import { getPackageRunnerPrefix } from "@/platform/package-runner";
+import { isSetupCancelled } from "@/presentation/context";
 import { canPromptInteractively } from "@/presentation/prompt-environment";
 
 type McpTransport = "http" | "sse";
@@ -262,7 +263,7 @@ export async function setupMcp(config: ProjectConfig): Promise<void> {
       initialValue: "project",
     });
 
-    if (isCancel(promptedScope)) {
+    if (isSetupCancelled(promptedScope)) {
       return;
     }
 
@@ -279,7 +280,7 @@ export async function setupMcp(config: ProjectConfig): Promise<void> {
       initialValues: selectedServerKeys,
     });
 
-    if (isCancel(promptedServerKeys) || promptedServerKeys.length === 0) {
+    if (isSetupCancelled(promptedServerKeys) || promptedServerKeys.length === 0) {
       return;
     }
 
@@ -307,7 +308,7 @@ export async function setupMcp(config: ProjectConfig): Promise<void> {
       initialValues: defaultAgents,
     });
 
-    if (isCancel(promptedAgents) || promptedAgents.length === 0) {
+    if (isSetupCancelled(promptedAgents) || promptedAgents.length === 0) {
       return;
     }
 

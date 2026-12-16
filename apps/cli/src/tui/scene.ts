@@ -1198,10 +1198,15 @@ export class Scene {
     );
     const head = expanded.length + tail.length + 7 <= rows ? expanded : summary;
     const stepRoom = Math.max(2, rows - head.length - tail.length - 5);
-    const shownSteps =
-      landing.nextSteps.length > stepRoom
-        ? [...landing.nextSteps.slice(0, stepRoom - 1), "… more steps in the full log"]
-        : landing.nextSteps;
+    let shownSteps = landing.nextSteps;
+    if (shownSteps.length > stepRoom) {
+      const address = shownSteps.find((step) => step.startsWith("• Frontend: http"));
+      shownSteps = shownSteps.slice(0, stepRoom - 1);
+      if (address && !shownSteps.includes(address) && stepRoom > 2) {
+        shownSteps[shownSteps.length - 1] = address;
+      }
+      shownSteps.push("… more steps in the full log");
+    }
     const steps: CardLine[] =
       shownSteps.length > 0
         ? [
