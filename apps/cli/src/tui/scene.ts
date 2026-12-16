@@ -280,7 +280,7 @@ export class Scene {
     const listBottom = layout.footer - 2 - (panelHeight ? panelHeight + 1 : 0);
     let grid: OptionGrid | undefined;
     if (prompt.kind === "text") this.drawText(prompt, layout, chapterAge, now);
-    else grid = this.drawOptions(input, prompt, layout, listBottom, chapterAge, title);
+    else grid = this.drawOptions(input, prompt, layout, listBottom, title);
     if (panel) {
       this.canvas.box(3, listBottom + 2, panelWidth, panelHeight, panel.color, panel.title);
       panelText.forEach((line, index) =>
@@ -615,7 +615,6 @@ export class Scene {
     prompt: Exclude<TuiPrompt, { kind: "text" }>,
     layout: Layout,
     listBottom: number,
-    age: number,
     title: string,
   ): OptionGrid {
     const { controller, width } = input;
@@ -634,19 +633,18 @@ export class Scene {
     });
     const visible = grid.rows * grid.columns;
     const start = firstVisibleOption(grid, prompt.cursor, prompt.options.length);
+    const options = prompt.options.slice(start, start + visible);
     const listTop = grid.descriptions ? layout.top : layout.top + 1;
     controller.window = {
       start,
-      count: 0,
+      count: Math.min(9, options.length),
       columnStep: grid.columns > 1 ? grid.rows : 0,
     };
     const glyphOffset = multi ? 4 : 2;
     const descriptionOffset = Math.max(grid.labelOffset + 18, 21);
 
-    prompt.options.slice(start, start + visible).forEach((option, offset) => {
+    options.forEach((option, offset) => {
       const index = start + offset;
-      if (this.motion && index > prompt.cursor && age < 420 + offset * 45) return;
-      controller.window.count = Math.min(9, offset + 1);
       const x = 3 + Math.floor(offset / grid.rows) * grid.cellWidth;
       const y = listTop + (offset % grid.rows) * (grid.itemHeight + grid.gap);
       const active = index === prompt.cursor;

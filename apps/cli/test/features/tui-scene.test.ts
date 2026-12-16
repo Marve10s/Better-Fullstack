@@ -31,9 +31,7 @@ test("numeric shortcuts select only visible rows, including on later pages", asy
   );
   const initial = render(controller, scene);
   expect(initial).toContain("Choice 0");
-  expect(initial).not.toContain("Choice 1");
-  controller.handleKey({ name: "2", sequence: "2" });
-  expect(controller.prompt).toBeDefined();
+  expect(initial).toContain("Choice 1");
   for (let i = 0; i < 45; i++) controller.handleKey({ name: "down" });
   const screen = render(controller, scene, 4000);
   const first = controller.window.start;
@@ -59,7 +57,11 @@ test("a styled question and the current answer are readable before the animation
   expect(render(controller, scene)).toContain("Choose sections (essentials included)");
   controller.handleKey({ name: "down" });
   expect(render(controller, scene, 2001)).toContain("Deployment");
-  controller.handleKey({ name: "return" });
+  controller.handleKey({ name: "up" });
+  expect(render(controller, scene, 2002)).toContain("Deployment");
+  controller.handleKey({ name: "3", sequence: "3" });
+  expect(controller.prompt).toBeDefined();
+  controller.handleKey({ name: "2", sequence: "2" });
   expect(await selected).toBe("deploy");
 });
 
