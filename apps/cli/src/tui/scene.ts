@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import type { TuiController, TuiLanding, TuiOption, TuiPrompt } from "@/tui/controller";
 import type { ProgressLine } from "@/tui/progress";
 
@@ -267,8 +269,9 @@ export class Scene {
       return;
     }
     const titleChars = Math.max(4, Math.floor((width - 20) / BIG_CHAR_WIDTH));
-    const title = chapterTitle(prompt.navigation.stepKey, prompt.message, titleChars);
-    this.drawChrome(input, layout, title, prompt.message, chapterAge);
+    const message = stripVTControlCharacters(prompt.message);
+    const title = chapterTitle(prompt.navigation.stepKey, message, titleChars);
+    this.drawChrome(input, layout, title, message, chapterAge);
     const panelWidth = Math.min(layout.leftWidth - 3, 56);
     const panel = this.panelLines(input, panelWidth - 4);
     const panelRoom = Math.max(1, layout.footer - layout.top - MIN_LIST_ROWS - 4);
@@ -472,7 +475,7 @@ export class Scene {
         color: k.dim,
       });
     }
-    if (subtitle && age > 250) {
+    if (subtitle) {
       this.canvas.fill(2, 6, width - 4, 1, NO_COLOR);
       const chapter = String(position).padStart(2, "0");
       this.canvas.text(3, 6, clip(`chapter ${chapter} · ${subtitle}`, width - 6), k.mute);
@@ -641,9 +644,9 @@ export class Scene {
     const descriptionOffset = Math.max(grid.labelOffset + 18, 21);
 
     prompt.options.slice(start, start + visible).forEach((option, offset) => {
-      if (this.motion && age < 420 + offset * 45) return;
-      controller.window.count = Math.min(9, offset + 1);
       const index = start + offset;
+      if (this.motion && index > prompt.cursor && age < 420 + offset * 45) return;
+      controller.window.count = Math.min(9, offset + 1);
       const x = 3 + Math.floor(offset / grid.rows) * grid.cellWidth;
       const y = listTop + (offset % grid.rows) * (grid.itemHeight + grid.gap);
       const active = index === prompt.cursor;

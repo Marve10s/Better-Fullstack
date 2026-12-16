@@ -29,8 +29,10 @@ test("numeric shortcuts select only visible rows, including on later pages", asy
     },
     { canGoBack: false },
   );
-  render(controller, scene);
-  controller.handleKey({ name: "1", sequence: "1" });
+  const initial = render(controller, scene);
+  expect(initial).toContain("Choice 0");
+  expect(initial).not.toContain("Choice 1");
+  controller.handleKey({ name: "2", sequence: "2" });
   expect(controller.prompt).toBeDefined();
   for (let i = 0; i < 45; i++) controller.handleKey({ name: "down" });
   const screen = render(controller, scene, 4000);
@@ -39,6 +41,26 @@ test("numeric shortcuts select only visible rows, including on later pages", asy
   expect(screen).toContain(`Choice ${first}`);
   controller.handleKey({ name: "1", sequence: "1" });
   expect(await selected).toBe(first);
+});
+
+test("a styled question and the current answer are readable before the animation ends", async () => {
+  const controller = new TuiController();
+  const scene = new Scene(true, 0);
+  const selected = controller.select(
+    {
+      message: "Choose sections \x1b[2m(essentials included)\x1b[22m",
+      options: [
+        { label: "Database", value: "db" },
+        { label: "Deployment", value: "deploy" },
+      ],
+    },
+    { canGoBack: false },
+  );
+  expect(render(controller, scene)).toContain("Choose sections (essentials included)");
+  controller.handleKey({ name: "down" });
+  expect(render(controller, scene, 2001)).toContain("Deployment");
+  controller.handleKey({ name: "return" });
+  expect(await selected).toBe("deploy");
 });
 
 test("a full progress log keeps the active step above the bar", () => {
