@@ -531,6 +531,7 @@
   "docsCliSummaryPythonPythonCaching": "Python 快取。",
   "docsCliSummaryPythonPythonRealtime": "Python 即時通訊。",
   "docsCliSummaryPythonPythonObservability": "Python 可觀測性。",
+  "docsCliSummaryPythonPythonLogging": "Python 日誌函式庫。",
   "docsCliSummaryPythonPythonCli": "Python CLI 工具。",
   "docsCliSummaryPythonPythonCloudSdk": "Python 雲端服務 SDK。",
   "docsCliSummaryPythonPythonHttpClient": "Python HTTP 用戶端。",
