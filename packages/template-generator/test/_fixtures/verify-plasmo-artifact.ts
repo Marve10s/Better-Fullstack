@@ -27,16 +27,17 @@ assert(isRecord(manifest.action));
 assert(isRecord(manifest.background));
 assert.equal(manifest.background.scripts, undefined);
 
-async function localFile(value: unknown) {
+async function localFile(value: unknown, directory = artifactDir) {
   assert(typeof value === "string" && value.length > 0, "Expected a local artifact reference");
   assert(!/^[a-z][a-z\d+.-]*:|^\/\/|[\\?#]/i.test(value), `Non-local artifact reference: ${value}`);
-  const absolute = resolve(artifactDir, value);
+  const absolute = resolve(directory, value);
   assert(absolute.startsWith(`${artifactDir}${sep}`), `Artifact reference escapes output: ${value}`);
   assert((await stat(absolute)).isFile(), `Missing referenced artifact: ${value}`);
   return absolute;
 }
 
 const popupPath = await localFile(manifest.action.default_popup);
+assert.equal(extname(popupPath), ".html", "Popup must be an HTML file");
 await localFile(manifest.background.service_worker);
 assert(isRecord(manifest.icons) && Object.keys(manifest.icons).length > 0, "Production icons are required");
 for (const icon of Object.values(manifest.icons)) await localFile(icon);
@@ -62,8 +63,35 @@ for (const resource of accessibleResources) {
   assert.deepEqual(strings(resource.matches), ["https://example.com/*"]);
   for (const file of strings(resource.resources)) await localFile(file);
 }
-const popup = await readFile(popupPath, "utf8");
-assert(/<script\b/i.test(popup), "Popup must load its bundled entrypoint");
+
+async function inspectHtml(absolute: string, directory: string, source: string) {
+  const scripts: string[] = [];
+  const links: string[] = [];
+  new HTMLRewriter()
+    .on("script", {
+      element(tag) {
+        const src = tag.getAttribute("src");
+        assert(src, `Inline script in ${absolute}`);
+        scripts.push(src);
+      },
+      text(chunk) {
+        assert.equal(chunk.text.trim(), "", `Inline code in ${absolute}`);
+      },
+    })
+    .on("link[href]", {
+      element(tag) {
+        const href = tag.getAttribute("href");
+        assert(href, `Empty link in ${absolute}`);
+        links.push(href);
+      },
+    })
+    .transform(source);
+  if (absolute === popupPath) assert(scripts.length > 0, "Popup must load its bundled entrypoint");
+  for (const file of [...scripts, ...links]) {
+    if (file.startsWith("/") && !file.startsWith("//")) await localFile(file.slice(1));
+    else await localFile(file, directory);
+  }
+}
 
 async function inspectDirectory(directory: string): Promise<void> {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -88,18 +116,7 @@ async function inspectDirectory(directory: string): Promise<void> {
         await localFile(join(directory.slice(artifactDir.length), dependency[1]).replace(/^\//, ""));
       }
     }
-    if (extname(entry.name) === ".html") {
-      for (const tag of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-        const script = /\bsrc=["']([^"']+)["']/i.exec(tag[1] ?? "");
-        assert(script?.[1], `Inline script in ${absolute}`);
-        await localFile(join(directory.slice(artifactDir.length), script[1]).replace(/^\//, ""));
-        assert.equal(tag[2]?.trim(), "", `Inline code in ${absolute}`);
-      }
-      for (const tag of source.matchAll(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)) {
-        assert(tag[1]);
-        await localFile(join(directory.slice(artifactDir.length), tag[1]).replace(/^\//, ""));
-      }
-    }
+    if (extname(entry.name) === ".html") await inspectHtml(absolute, directory, source);
     if (extname(entry.name) === ".css") {
       assert(!/@import\s+(?:url\()?\s*["']?(?:https?:)?\/\//i.test(source), `Remote stylesheet in ${absolute}`);
     }
