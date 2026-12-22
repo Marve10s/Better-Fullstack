@@ -10,6 +10,10 @@ Experimental PHP/Slim HTTP application. Composer owns PHP dependencies and scrip
 
 ## Setup and checks
 
+{{#if (eq phpWebFramework "slim")}}
+**Upgrading an existing Slim app?** If `composer.lock` still pins `slim/psr7` to 1.8.x, confirm that `composer.json` requires `~1.9.0`. Run `composer update slim/psr7 --no-interaction` in this service directory before the checks below. Review the lockfile diff and commit it with the manifest.
+
+{{/if}}
 Install PHP 8.5.12 or a later 8.5 patch and Composer 2.{{#if (ne phpTesting "none")}} PHPUnit requires DOM, filter, JSON, libxml, mbstring and XMLWriter extensions.{{/if}} Run these commands in this service directory:
 
 ```sh
