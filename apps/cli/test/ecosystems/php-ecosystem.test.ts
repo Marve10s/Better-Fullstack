@@ -52,7 +52,7 @@ describe("PHP generation and lifecycle", () => {
     const tree = result.tree!;
     const manifest: unknown = JSON.parse(getVirtualTreeFileContent(tree, "composer.json"));
     expect(manifest).toMatchObject({
-      require: { "slim/slim": "~4.16.1", "slim/psr7": "~1.8.0" },
+      require: { "slim/slim": "~4.16.1", "slim/psr7": "~1.9.0" },
       "require-dev": { "phpunit/phpunit": "~13.4.3" },
     });
     expect(hasVirtualFile(tree.root, "package.json")).toBe(false);
