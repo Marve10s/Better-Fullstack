@@ -67,26 +67,27 @@ for (const resource of accessibleResources) {
 async function inspectHtml(absolute: string, directory: string, source: string) {
   const scripts: string[] = [];
   const links: string[] = [];
-  new HTMLRewriter()
+  let hasInlineCode = false;
+  const html = new HTMLRewriter()
     .on("script", {
       element(tag) {
-        const src = tag.getAttribute("src");
-        assert(src, `Inline script in ${absolute}`);
-        scripts.push(src);
+        scripts.push(tag.getAttribute("src") ?? "");
       },
       text(chunk) {
-        assert.equal(chunk.text.trim(), "", `Inline code in ${absolute}`);
+        if (chunk.text.trim()) hasInlineCode = true;
       },
     })
     .on("link[href]", {
       element(tag) {
-        const href = tag.getAttribute("href");
-        assert(href, `Empty link in ${absolute}`);
-        links.push(href);
+        links.push(tag.getAttribute("href") ?? "");
       },
     })
     .transform(source);
+  assert.equal(typeof html, "string", `Failed to parse ${absolute}`);
   if (absolute === popupPath) assert(scripts.length > 0, "Popup must load its bundled entrypoint");
+  assert(!scripts.includes(""), `Inline script in ${absolute}`);
+  assert(!hasInlineCode, `Inline code in ${absolute}`);
+  assert(!links.includes(""), `Empty link in ${absolute}`);
   for (const file of [...scripts, ...links]) {
     if (file.startsWith("/") && !file.startsWith("//")) await localFile(file.slice(1));
     else await localFile(file, directory);
