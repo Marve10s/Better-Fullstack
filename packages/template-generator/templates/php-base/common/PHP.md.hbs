@@ -5,7 +5,7 @@ Experimental PHP/Laravel HTTP application. Composer owns PHP dependencies and sc
 {{else if (eq phpWebFramework "symfony")}}
 Experimental PHP/Symfony HTTP application. Composer owns PHP dependencies and scripts. The recipe uses PHP 8.5.12, Symfony FrameworkBundle 8.1.9{{#if (ne phpTesting "none")}} and PHPUnit 13.4.3{{/if}} as its minimum patch versions. PHP 8.6 is outside this recipe's declared version range.
 {{else}}
-Experimental PHP/Slim HTTP application. Composer owns PHP dependencies and scripts. The recipe uses PHP 8.5.12, Slim 4.16.1, Slim PSR-7 1.8.0{{#if (ne phpTesting "none")}} and PHPUnit 13.4.3{{/if}} as its minimum patch versions. PHP 8.6 is outside this recipe's declared version range.
+Experimental PHP/Slim HTTP application. Composer owns PHP dependencies and scripts. The recipe uses PHP 8.5.12, Slim 4.16.1, Slim PSR-7 1.9.0{{#if (ne phpTesting "none")}} and PHPUnit 13.4.3{{/if}} as its minimum patch versions. PHP 8.6 is outside this recipe's declared version range.
 {{/if}}
 
 ## Setup and checks
@@ -179,7 +179,7 @@ Copy `.env.example` to `.env` if local configuration is needed. `Environment::lo
 - [Symfony 8.1](https://symfony.com/doc/8.1/index.html)
 {{else}}
 - [Slim 4.16.1 source](https://github.com/slimphp/Slim/tree/4.16.1)
-- [Slim PSR-7 1.8.0 source](https://github.com/slimphp/Slim-Psr7/tree/1.8.0)
+- [Slim PSR-7 1.9.0 source](https://github.com/slimphp/Slim-Psr7/tree/1.9.0)
 {{/if}}
 {{#if (ne phpTesting "none")}}
 - [PHPUnit 13.4](https://docs.phpunit.de/en/13.4/)
