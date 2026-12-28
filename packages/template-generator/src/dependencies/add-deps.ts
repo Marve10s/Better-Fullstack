@@ -50,7 +50,7 @@ export const dependencyVersionMap = {
   "@stackframe/stack": "^2.8.108",
 
   // Supabase Auth
-  "@supabase/supabase-js": "^2.120.1",
+  "@supabase/supabase-js": "^2.121.0",
   "@supabase/ssr": "^0.12.7",
 
   // Auth0 v4 handles auth routes through middleware and the Auth0Client.
@@ -111,17 +111,17 @@ export const dependencyVersionMap = {
   "@tauri-apps/cli": "^2.13.1",
   "@tauri-apps/api": "^2.13.0",
 
-  "@biomejs/biome": "^2.6.11",
+  "@biomejs/biome": "^2.6.12",
   ultracite: "^7.12.2",
-  knip: "^6.56.2",
+  knip: "^6.58.0",
 
-  oxlint: "^1.98.0",
+  oxlint: "^1.99.0",
   "@shadcn/lint": "0.1.0",
   oxfmt: "^0.56.0",
 
   husky: "^9.1.7",
   lefthook: "^2.3.3",
-  "lint-staged": "^17.7.0",
+  "lint-staged": "^17.7.1",
 
   tsx: "^4.23.16",
   "@types/node": "^26.6.12",
@@ -133,11 +133,11 @@ export const dependencyVersionMap = {
   "@elysiajs/cors": "^1.4.3",
   "@elysiajs/openapi": "^1.4.17",
   "@elysiajs/trpc": "^1.1.0",
-  elysia: "^1.4.33",
+  elysia: "^1.4.34",
 
-  "@hono/node-server": "^2.1.13",
-  "@hono/trpc-server": "^0.4.2",
-  "@hono/zod-openapi": "^1.6.4",
+  "@hono/node-server": "^2.2.0",
+  "@hono/trpc-server": "^0.4.3",
+  "@hono/zod-openapi": "^1.7.0",
   hono: "^4.12.27",
   "@netlify/functions": "^5.3.0",
   "@octokit/rest": "^22.0.1",
@@ -176,7 +176,7 @@ export const dependencyVersionMap = {
   h3: "^1.15.11",
 
   // feTS
-  fets: "^0.8.14",
+  fets: "^0.8.15",
 
   turbo: "2.10.11",
   nx: "^23.2.1",
@@ -191,15 +191,15 @@ export const dependencyVersionMap = {
   "@chat-adapter/state-memory": "^4.49.0",
   "@chat-adapter/state-redis": "^4.49.0",
 
-  ai: "^7.1.15",
-  "@ai-sdk/anthropic": "^4.0.125",
-  "@ai-sdk/google": "^4.0.146",
-  "@ai-sdk/vue": "^4.0.205",
-  "@ai-sdk/svelte": "^5.0.205",
-  "@ai-sdk/react": "^4.0.211",
-  "@ai-sdk/devtools": "^1.0.109",
-  streamdown: "^2.8.3",
-  shiki: "^4.6.1",
+  ai: "^7.1.20",
+  "@ai-sdk/anthropic": "^4.0.128",
+  "@ai-sdk/google": "^4.0.149",
+  "@ai-sdk/vue": "^4.0.210",
+  "@ai-sdk/svelte": "^5.0.210",
+  "@ai-sdk/react": "^4.0.216",
+  "@ai-sdk/devtools": "^1.0.114",
+  streamdown: "^2.8.4",
+  shiki: "^4.8.2",
 
   // Mastra AI Framework
   mastra: "^1.44.1",
@@ -212,9 +212,9 @@ export const dependencyVersionMap = {
   "@voltagent/logger": "^2.0.2",
 
   // LangGraph.js AI Framework
-  "@langchain/langgraph": "^1.8.1",
-  "@langchain/core": "^1.5.6",
-  "@langchain/google-genai": "^2.3.11",
+  "@langchain/langgraph": "^1.8.2",
+  "@langchain/core": "^1.5.7",
+  "@langchain/google-genai": "^2.3.12",
 
   // OpenAI Agents SDK
   "@openai/agents": "^0.12.0",
@@ -228,7 +228,7 @@ export const dependencyVersionMap = {
   modelfusion: "^0.137.0",
 
   // LangChain (standalone)
-  langchain: "^1.6.13",
+  langchain: "^1.6.14",
 
   // LlamaIndex
   llamaindex: "^0.12.1",
@@ -260,7 +260,7 @@ export const dependencyVersionMap = {
   gqty: "^3.6.0",
 
   // GraphQL Yoga + Pothos
-  "@pothos/core": "^4.18.1",
+  "@pothos/core": "^4.18.2",
 
   // Apollo Server
   "@apollo/server": "^5.5.2",
@@ -286,27 +286,27 @@ export const dependencyVersionMap = {
   "convex-vue": "^0.1.5",
   "@convex-dev/better-auth": "^0.12.6",
 
-  "@tanstack/svelte-query": "^6.4.12",
-  "@tanstack/svelte-query-devtools": "^6.4.12",
+  "@tanstack/svelte-query": "^6.4.13",
+  "@tanstack/svelte-query-devtools": "^6.4.13",
 
-  "@tanstack/vue-query-devtools": "^6.4.12",
-  "@tanstack/vue-query": "^5.108.9",
+  "@tanstack/vue-query-devtools": "^6.4.13",
+  "@tanstack/vue-query": "^5.108.10",
 
-  "@tanstack/react-query-devtools": "^5.108.9",
-  "@tanstack/react-query": "^5.108.9",
+  "@tanstack/react-query-devtools": "^5.108.10",
+  "@tanstack/react-query": "^5.108.10",
   "@tanstack/react-router": "1.170.41",
   "@tanstack/react-router-devtools": "1.167.0",
-  "@tanstack/react-router-ssr-query": "^1.167.3",
+  "@tanstack/react-router-ssr-query": "^1.167.4",
   "@tanstack/react-router-with-query": "1.130.17",
   "@tanstack/react-start": "1.168.60",
   "@tanstack/router-cli": "1.167.40",
   "@tanstack/router-plugin": "1.168.42",
 
-  "@tanstack/solid-query": "^5.108.9",
-  "@tanstack/solid-query-devtools": "^5.108.9",
+  "@tanstack/solid-query": "^5.108.10",
+  "@tanstack/solid-query-devtools": "^5.108.10",
   "@tanstack/solid-router": "1.170.43",
   "@tanstack/solid-router-devtools": "1.167.0",
-  "@tanstack/solid-start": "^1.170.1",
+  "@tanstack/solid-start": "^1.170.3",
 
   "@tanstack/angular-query-experimental": "^5.107.2",
 
@@ -342,7 +342,7 @@ export const dependencyVersionMap = {
   "@tanstack/ai-react": "^0.16.4",
   "@tanstack/ai-solid": "^0.14.3",
 
-  wrangler: "^4.176.0",
+  wrangler: "^4.177.0",
   "@cloudflare/vite-plugin": "^1.70.2",
   "@opennextjs/cloudflare": "^1.21.2",
   "nitro-cloudflare-dev": "^0.2.2",
@@ -371,9 +371,9 @@ export const dependencyVersionMap = {
   "@polar-sh/sdk": "^0.48.1",
 
   // Email
-  resend: "^6.50.0",
+  resend: "^6.51.2",
   "@react-email/components": "^1.0.12",
-  "react-email": "^6.11.21",
+  "react-email": "^6.11.23",
   react: "19.2.8",
   "react-dom": "19.2.8",
   "react-server-dom-webpack": "19.2.8",
@@ -389,9 +389,9 @@ export const dependencyVersionMap = {
   "@types/nodemailer": "^8.0.2",
   postmark: "^4.0.7",
   "@sendgrid/mail": "^8.1.6",
-  "@aws-sdk/client-ses": "^3.1194.0",
-  "@aws-sdk/client-s3": "^3.1194.0",
-  "@aws-sdk/s3-request-presigner": "^3.1194.0",
+  "@aws-sdk/client-ses": "^3.1197.0",
+  "@aws-sdk/client-s3": "^3.1197.0",
+  "@aws-sdk/s3-request-presigner": "^3.1197.0",
   "mailgun.js": "^13.3.0",
   "form-data": "^4.0.7",
   "@plunk/node": "^3.0.3",
@@ -428,10 +428,10 @@ export const dependencyVersionMap = {
   // TypeScript ecosystem expansion addons
   eslint: "^10.17.0",
   "@eslint/js": "^10.0.1",
-  "typescript-eslint": "^8.76.0",
-  globals: "^17.15.0",
+  "typescript-eslint": "^8.77.0",
+  globals: "^17.15.1",
   prettier: "^3.10.3",
-  axios: "^1.22.0",
+  axios: "^1.23.0",
   firebase: "^12.19.0",
   "@graphql-codegen/cli": "^7.4.6",
   "@graphql-codegen/client-preset": "^6.2.3",
@@ -460,16 +460,16 @@ export const dependencyVersionMap = {
   "@paypal/paypal-server-sdk": "^2.5.0",
 
   // UI libraries
-  "@radix-ui/react-dialog": "^1.3.6",
-  "@radix-ui/react-dropdown-menu": "^2.3.1",
-  "@radix-ui/react-slot": "^1.5.4",
-  "@radix-ui/react-label": "^2.1.21",
-  "@radix-ui/react-checkbox": "^1.4.6",
-  "@radix-ui/react-select": "^2.5.1",
-  "@radix-ui/react-toast": "^1.3.6",
-  "@radix-ui/react-popover": "^1.4.1",
-  "@radix-ui/react-switch": "^1.4.6",
-  "@radix-ui/react-tabs": "^1.2.6",
+  "@radix-ui/react-dialog": "^1.3.7",
+  "@radix-ui/react-dropdown-menu": "^2.3.2",
+  "@radix-ui/react-slot": "^1.5.5",
+  "@radix-ui/react-label": "^2.1.22",
+  "@radix-ui/react-checkbox": "^1.4.7",
+  "@radix-ui/react-select": "^2.5.2",
+  "@radix-ui/react-toast": "^1.3.7",
+  "@radix-ui/react-popover": "^1.5.0",
+  "@radix-ui/react-switch": "^1.4.7",
+  "@radix-ui/react-tabs": "^1.2.7",
 
   "@headlessui/react": "^2.2.10",
   "@headlessui/vue": "^1.7.23",
@@ -484,19 +484,19 @@ export const dependencyVersionMap = {
   "framer-motion": "^12.43.0",
 
   // Mantine
-  "@mantine/core": "^9.9.1",
-  "@mantine/hooks": "^9.9.1",
+  "@mantine/core": "^9.9.2",
+  "@mantine/hooks": "^9.9.2",
 
   // MUI / Ant Design
   "@mui/material": "^9.6.0",
-  antd: "^6.7.4",
+  antd: "^6.7.5",
 
   // Base UI
   "@base-ui-components/react": "^1.0.0-rc.0",
 
   // shadcn/ui core and unified packages
   shadcn: "^4.24.1",
-  "radix-ui": "^1.9.1",
+  "radix-ui": "^1.10.0",
   "class-variance-authority": "^0.7.1",
   clsx: "^2.1.1",
   "tailwind-merge": "^3.7.3",
@@ -504,9 +504,9 @@ export const dependencyVersionMap = {
   // Keep on 1.21 until Yarn hardened mode stops quarantining 1.22.
   "lucide-react": "^1.21.0",
   "lucide-solid": "^1.21.0",
-  "@tabler/icons-react": "^3.60.0",
+  "@tabler/icons-react": "^3.62.0",
   "@hugeicons/react": "^1.1.11",
-  "@hugeicons/core-free-icons": "^4.5.0",
+  "@hugeicons/core-free-icons": "^4.5.1",
   "@phosphor-icons/react": "^2.1.10",
   "@remixicon/react": "^4.9.0",
   "@heroicons/react": "^2.2.0",
@@ -536,7 +536,7 @@ export const dependencyVersionMap = {
 
   daisyui: "^5.8.3",
   "shadcn-svelte": "^1.8.2",
-  "bits-ui": "^2.24.2",
+  "bits-ui": "^2.24.3",
   "lucide-svelte": "^1.0.1",
 
   // Qwik
@@ -558,12 +558,12 @@ export const dependencyVersionMap = {
   "@angular/compiler-cli": "^22.3.4",
 
   // State management
-  zustand: "^5.1.0",
+  zustand: "^5.1.1",
   jotai: "^2.20.2",
   nanostores: "^1.5.5",
   "@nanostores/react": "^1.1.0",
-  "@reduxjs/toolkit": "^2.16.0",
-  "react-redux": "^9.3.1",
+  "@reduxjs/toolkit": "^2.17.0",
+  "react-redux": "^9.3.3",
   mobx: "^6.16.1",
   "mobx-react-lite": "^4.1.1",
   xstate: "^5.33.5",
@@ -579,7 +579,7 @@ export const dependencyVersionMap = {
   arktype: "^2.2.10",
   "@sinclair/typebox": "^0.34.52",
   typia: "^12.1.1",
-  runtypes: "^7.0.5",
+  runtypes: "^7.1.0",
 
   // Form libraries
   formik: "^2.4.9",
@@ -603,9 +603,9 @@ export const dependencyVersionMap = {
   ably: "^2.30.0",
   pusher: "^5.3.4",
   "pusher-js": "^8.6.0",
-  "@liveblocks/client": "^3.25.3",
-  "@liveblocks/react": "^3.25.3",
-  "@liveblocks/node": "^3.25.3",
+  "@liveblocks/client": "^3.25.4",
+  "@liveblocks/react": "^3.25.4",
+  "@liveblocks/node": "^3.25.4",
   yjs: "^13.6.33",
   "y-websocket": "^3.1.0",
   "y-protocols": "^1.0.7",
@@ -623,7 +623,7 @@ export const dependencyVersionMap = {
   "@temporalio/activity": "^1.28.0",
   "pg-boss": "^12.43.0",
   "@upstash/qstash": "^2.13.0",
-  "@hatchet-dev/typescript-sdk": "^1.52.0",
+  "@hatchet-dev/typescript-sdk": "^1.53.1",
 
   // Testing - Jest
   jest: "^30.5.2",
@@ -697,7 +697,7 @@ export const dependencyVersionMap = {
   "@paddle/paddle-js": "^1.6.6",
 
   // Payments - Dodo Payments
-  dodopayments: "^2.67.0",
+  dodopayments: "^2.68.0",
   "dodopayments-checkout": "^1.9.9",
 
   // Payments - RevenueCat
@@ -709,7 +709,7 @@ export const dependencyVersionMap = {
   "@creem_io/better-auth": "^1.1.4",
 
   // Payments - Autumn
-  "autumn-js": "^1.6.161",
+  "autumn-js": "^1.6.195",
 
   // Payments - Commet
   "@commet/node": "^7.10.0",
@@ -801,7 +801,7 @@ export const dependencyVersionMap = {
 
   // Headless CMS - Sanity
   sanity: "^6.25.0",
-  "next-sanity": "^13.5.2",
+  "next-sanity": "^13.6.1",
   "@sanity/image-url": "^2.2.0",
   "@sanity/vision": "^6.25.0",
   "@sanity/client": "^7.26.2",
@@ -824,10 +824,10 @@ export const dependencyVersionMap = {
   "@markdoc/markdoc": "^0.5.14",
   "@astrojs/react": "^6.0.4",
   "@astrojs/markdoc": "^2.1.7",
-  "@astrojs/node": "^11.2.1",
+  "@astrojs/node": "^11.2.2",
 
   // File Storage - Cloudinary
-  cloudinary: "^2.12.0",
+  cloudinary: "^2.12.1",
 
   // React data fetching
   swr: "^2.5.1",
@@ -841,7 +841,7 @@ export const dependencyVersionMap = {
   "@upstash/ratelimit": "^2.2.4",
 
   // Bot protection
-  botid: "^1.5.16",
+  botid: "^1.5.17",
   "@marsidev/react-turnstile": "^1.7.0",
 
   // i18n - i18next
@@ -854,7 +854,7 @@ export const dependencyVersionMap = {
   "@inlang/paraglide-js": "^2.23.2",
 
   // i18n - next-intl
-  "next-intl": "^4.17.4",
+  "next-intl": "^4.17.5",
 
   // i18n - Intlayer
   intlayer: "^8.12.4",
@@ -881,13 +881,13 @@ export const dependencyVersionMap = {
   "@nangohq/node": "^0.71.14",
 
   // E-commerce - Medusa
-  "@medusajs/js-sdk": "^2.25.0",
+  "@medusajs/js-sdk": "^2.25.5",
 
   // Vector DB - pgvector (Postgres driver)
   postgres: "^3.4.9",
 
   // Vector DB - Qdrant
-  "@qdrant/js-client-rest": "^1.20.0",
+  "@qdrant/js-client-rest": "^1.21.0",
 
   // Vector DB - Chroma
   chromadb: "^3.5.0",
@@ -896,7 +896,7 @@ export const dependencyVersionMap = {
   "@pinecone-database/pinecone": "^8.2.0",
   "weaviate-client": "^3.15.4",
   "@upstash/vector": "^1.2.6",
-  "@turbopuffer/turbopuffer": "^2.15.0",
+  "@turbopuffer/turbopuffer": "^2.16.0",
   "@lancedb/lancedb": "^0.40.0",
 
   // EdgeDB
@@ -908,7 +908,7 @@ export const dependencyVersionMap = {
   "@growthbook/growthbook-react": "^1.8.0",
 
   // Feature Flags + Analytics - PostHog
-  "posthog-js": "^1.467.2",
+  "posthog-js": "^1.467.13",
   "posthog-node": "^5.73.1",
 
   // Feature Flags - LaunchDarkly
